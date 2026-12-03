@@ -9,7 +9,10 @@
   gap: 8px;
   max-width: 100%;
   font: inherit;
-  font-size: 0.85rem;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--text-muted);
   background-color: var(--surface);
   border: 1px solid var(--border);

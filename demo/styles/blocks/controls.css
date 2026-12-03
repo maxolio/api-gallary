@@ -6,7 +6,10 @@
 
 .btn {
   font: inherit;
+  font-family: var(--font-ui);
   font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   min-height: 44px; /* Минимальная зона нажатия по Apple HIG */
   padding: clamp(8px, 1.5vw, 10px) clamp(16px, 3vw, 22px);
   border-radius: 999px;

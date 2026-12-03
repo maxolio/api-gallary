@@ -10,7 +10,12 @@ body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.6;
+  scrollbar-gutter: stable;
   transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
 }
 
 .container {

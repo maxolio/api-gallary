@@ -3,8 +3,8 @@ const INFO_CONTENT = {
     title: 'О проекте «Тихий музей»',
     facts: [
       { label: 'Формат', value: 'Независимая цифровая галерея' },
-      { label: 'Собрание:', value: 'Два музея и 18 000 картин' },
-      { label: 'Перевод', value: 'MyMemory Translation API (en → ru)' },
+      { label: 'Собрание', value: 'Два музея и 18 000 картин' },
+      { label: 'Перевод', value: 'Google Translate + MyMemory (en → ru)' },
       { label: 'Механика', value: 'Рандомайзер с историей просмотров' },
     ],
     paragraphs: [

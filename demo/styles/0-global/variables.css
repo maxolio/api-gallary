@@ -1,20 +1,21 @@
 :root {
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-ui: "Jost", var(--font-sans);
 
-  --bg: #f8f7f4;
+  --bg: #f2f0eb;
   --surface: #ffffff;
   --text: #1f1f1d;
-  --text-muted: #6b6a65;
-  --border: #e5e2dc;
-  --accent: #2c2c29;
-  --accent-hover: #3f3f3b;
+  --text-muted: #666560;
+  --border: #dfdcd5;
+  --accent: #1f3a52;
+  --accent-hover: #2b4c69;
   --accent-text: #ffffff;
-  --btn-hover: #efede8;
-  --translate-bg: #efece4;
-  --translate-border: #d7d2c6;
-  --translate-hover: #e5e0d4;
-  --translate-text: #2c2c29;
+  --btn-hover: #ebe8e1;
+  --translate-bg: #ebe7de;
+  --translate-border: #d5cfc3;
+  --translate-hover: #e2ddd2;
+  --translate-text: #1f3a52;
   --logo-first: #1f3a52;
   --logo-second: #9a6b2f;
 
@@ -23,11 +24,11 @@
 }
 
 [data-theme="sepia"] {
-  --bg: #f1eadc;
+  --bg: #eee5d4;
   --surface: #faf6ee;
   --text: #2b241d;
   --text-muted: #75695b;
-  --border: #dfd5c3;
+  --border: #d8cbb5;
   --accent: #4a3b2c;
   --accent-hover: #5e4c3a;
   --accent-text: #faf6ee;
@@ -40,20 +41,38 @@
   --logo-second: #a16c23;
 }
 
+[data-theme="espresso"] {
+  --bg: #1f1b18;
+  --surface: #2a2420;
+  --text: #efe8df;
+  --text-muted: #a99d90;
+  --border: #3d352f;
+  --accent: #d8be98;
+  --accent-hover: #e4cda9;
+  --accent-text: #1f1b18;
+  --btn-hover: #352e29;
+  --translate-bg: #332b25;
+  --translate-border: #4a3f37;
+  --translate-hover: #3e342d;
+  --translate-text: #efe8df;
+  --logo-first: #d8c3a5;
+  --logo-second: #e3a857;
+}
+
 [data-theme="dark"] {
-  --bg: #141413;
-  --surface: #1e1e1c;
-  --text: #eceae4;
-  --text-muted: #9b9991;
-  --border: #2f2f2c;
-  --accent: #eceae4;
-  --accent-hover: #d8d5cd;
-  --accent-text: #141413;
-  --btn-hover: #2a2a27;
-  --translate-bg: #282724;
-  --translate-border: #42403a;
-  --translate-hover: #32312d;
-  --translate-text: #eceae4;
-  --logo-first: #7eb6ff;
-  --logo-second: #f0b35e;
+  --bg: #1c2128;
+  --surface: #242b35;
+  --text: #e6e9ef;
+  --text-muted: #9aa4b2;
+  --border: #343d4b;
+  --accent: #d9ccb4;
+  --accent-hover: #e5dac5;
+  --accent-text: #1c2128;
+  --btn-hover: #2d3643;
+  --translate-bg: #2b3442;
+  --translate-border: #3e4b5e;
+  --translate-hover: #344052;
+  --translate-text: #e6e9ef;
+  --logo-first: #9ec5fe;
+  --logo-second: #e6be7e;
 }

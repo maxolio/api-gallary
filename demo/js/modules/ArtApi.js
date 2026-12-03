@@ -6,6 +6,8 @@ export default class ArtApi {
   static MET_OBJECT_BASE = 'https://collectionapi.metmuseum.org/public/collection/v1/objects/';
   static MET_MAX_OFFSET = 2700;
 
+  metTotalCache = new Map();
+
   static MUSEUMS = {
     met: 'The Met',
     cleveland: 'Cleveland',
@@ -45,6 +47,30 @@ export default class ArtApi {
    * Адаптер: приводит ответ Cleveland API к единому формату картины.
    */
   normalizeCleveland(item) {
+    const details = [];
+    const mainText = this.stripHtml(
+      item.description || item.wall_description || item.artlens_description
+    );
+    if (mainText) {
+      details.push(mainText);
+    }
+
+    const fact = this.stripHtml(item.did_you_know);
+    if (fact) {
+      details.push(`Did you know: ${fact}`);
+    }
+
+    const inscriptionsList = Array.isArray(item.inscriptions)
+      ? item.inscriptions
+          .map((entry) => this.stripHtml(entry?.inscription || (typeof entry === 'string' ? entry : '')))
+          .filter(Boolean)
+      : item.inscriptions
+        ? [this.stripHtml(String(item.inscriptions))]
+        : [];
+    if (inscriptionsList.length > 0) {
+      details.push(`Inscriptions: ${inscriptionsList.join('; ')}`);
+    }
+
     return {
       id: `cma-${item.id}`,
       museum: 'cleveland',
@@ -52,10 +78,13 @@ export default class ArtApi {
       artist: item.creators?.[0]?.description || 'Автор неизвестен',
       technique: item.technique || '',
       date: item.creation_date || '',
-      description: this.stripHtml(item.description || item.wall_description),
+      dimensions: typeof item.measurements === 'string' ? item.measurements : '',
+      gallery: item.current_location || '',
+      description: details.join('\n\n'),
       imageWeb: item.images?.web?.url || '',
       imageFull: item.images?.print?.url || item.images?.web?.url || '',
       isPublicDomain: item.share_license_status === 'CC0',
+      isHighlight: Boolean(item.is_highlight),
       url: item.url || '',
     };
   }
@@ -84,6 +113,13 @@ export default class ArtApi {
       details.push(`Origin: ${origin}`);
     }
 
+    const place = [item.city, item.region, item.country]
+      .filter(Boolean)
+      .join(', ');
+    if (place && place !== origin) {
+      details.push(`Place: ${place}`);
+    }
+
     if (item.department) {
       details.push(`Department: ${item.department}`);
     }
@@ -98,7 +134,7 @@ export default class ArtApi {
     }
 
     if (item.creditLine) {
-      details.push(`Provenance: ${item.creditLine}`);
+      details.push(`Collection: ${item.creditLine}`);
     }
 
     return {
@@ -114,6 +150,7 @@ export default class ArtApi {
       imageWeb: item.primaryImageSmall || item.primaryImage || '',
       imageFull: item.primaryImage || item.primaryImageSmall || '',
       isPublicDomain: Boolean(item.isPublicDomain),
+      isHighlight: Boolean(item.isHighlight),
       url: item.objectURL || '',
     };
   }
@@ -132,24 +169,27 @@ export default class ArtApi {
     mode = 'random',
     index = 0,
     query = '',
+    artistOnly = false,
     excludeIds = new Set(),
   } = {}) {
     if (museum === 'met') {
-      return this.fetchRandomMetArtwork(category, mode, index, query, excludeIds);
+      return this.fetchRandomMetArtwork(category, mode, index, query, artistOnly, excludeIds);
     }
-    return this.fetchRandomClevelandArtwork(category, mode, index, query, excludeIds);
+    return this.fetchRandomClevelandArtwork(category, mode, index, query, artistOnly, excludeIds);
   }
 
-  async fetchRandomClevelandArtwork(categoryId, mode, index, query, excludeIds, attempts = 0) {
+  async fetchRandomClevelandArtwork(categoryId, mode, index, query, artistOnly, excludeIds, attempts = 0) {
     if (attempts >= 5) {
       throw new Error('Не удалось подобрать картину из коллекции Cleveland.');
     }
 
     const category = this.getCategoryConfig('cleveland', categoryId);
     let total = category.count;
+    const queryParam = artistOnly ? 'artists' : 'q';
 
     if (query) {
-      const probeParams = new URLSearchParams({ has_image: '1', type: 'Painting', q: query, limit: '1' });
+      const probeParams = new URLSearchParams({ has_image: '1', type: 'Painting', limit: '1' });
+      probeParams.set(queryParam, query);
       if (category.param) probeParams.set('department', category.param);
       const probeRes = await fetch(`${ArtApi.CLEVELAND_BASE}?${probeParams}`);
       if (!probeRes.ok) throw new Error(`Ошибка поиска Cleveland: ${probeRes.status}`);
@@ -171,7 +211,7 @@ export default class ArtApi {
       limit: '10',
     });
     if (category.param) params.set('department', category.param);
-    if (query) params.set('q', query);
+    if (query) params.set(queryParam, query);
 
     const response = await fetch(`${ArtApi.CLEVELAND_BASE}?${params}`);
     if (!response.ok) {
@@ -185,7 +225,7 @@ export default class ArtApi {
     );
 
     if (validArtworks.length === 0) {
-      return this.fetchRandomClevelandArtwork(categoryId, mode, index + 10, query, excludeIds, attempts + 1);
+      return this.fetchRandomClevelandArtwork(categoryId, mode, index + 10, query, artistOnly, excludeIds, attempts + 1);
     }
 
     const chosen =
@@ -203,7 +243,7 @@ export default class ArtApi {
     };
   }
 
-  async fetchRandomMetArtwork(categoryId, mode, index, query, excludeIds, attempts = 0) {
+  async fetchRandomMetArtwork(categoryId, mode, index, query, artistOnly, excludeIds, attempts = 0) {
     if (attempts >= 5) {
       throw new Error('Не удалось подобрать картину из коллекции The Met.');
     }
@@ -213,17 +253,24 @@ export default class ArtApi {
     let total = category.count;
 
     if (query) {
-      const probeParams = new URLSearchParams({
-        hasImages: 'true',
-        medium: 'Paintings',
-        q: searchQuery,
-        limit: '1',
-      });
-      if (category.param) probeParams.set('departmentId', category.param);
-      const probeRes = await fetch(`${ArtApi.MET_SEARCH_BASE}?${probeParams}`);
-      if (!probeRes.ok) throw new Error(`Ошибка поиска The Met: ${probeRes.status}`);
-      const probeJson = await probeRes.json();
-      total = probeJson.total || 0;
+      const cacheKey = `${categoryId}:${artistOnly ? 'artist' : 'all'}:${searchQuery}`;
+      if (this.metTotalCache.has(cacheKey)) {
+        total = this.metTotalCache.get(cacheKey);
+      } else {
+        const probeParams = new URLSearchParams({
+          hasImages: 'true',
+          medium: 'Paintings',
+          q: searchQuery,
+          limit: '1',
+        });
+        if (artistOnly) probeParams.set('artistOrCulture', 'true');
+        if (category.param) probeParams.set('departmentId', category.param);
+        const probeRes = await fetch(`${ArtApi.MET_SEARCH_BASE}?${probeParams}`);
+        if (!probeRes.ok) throw new Error(`Ошибка поиска The Met: ${probeRes.status}`);
+        const probeJson = await probeRes.json();
+        total = probeJson.total || 0;
+        this.metTotalCache.set(cacheKey, total);
+      }
       if (total === 0) throw new Error('По этому запросу ничего не найдено.');
     }
 
@@ -240,6 +287,9 @@ export default class ArtApi {
       offset: String(offset),
       limit: '10',
     });
+    if (artistOnly) {
+      params.set('artistOrCulture', 'true');
+    }
     if (category.param) {
       params.set('departmentId', category.param);
     }
@@ -254,37 +304,53 @@ export default class ArtApi {
     const availableIds =
       mode === 'sequential'
         ? allIds.filter((id) => !excludeIds.has(`met-broken-${id}`))
-        : allIds.filter((id) => !excludeIds.has(`met-${id}`));
+        : allIds.filter((id) => !excludeIds.has(`met-${id}`) && !excludeIds.has(`met-broken-${id}`));
 
     if (availableIds.length === 0) {
-      return this.fetchRandomMetArtwork(categoryId, mode, index + 10, query, excludeIds, attempts + 1);
+      return this.fetchRandomMetArtwork(categoryId, mode, index + 10, query, artistOnly, excludeIds, attempts + 1);
     }
 
-    const randomId =
+    const candidates =
       mode === 'sequential'
-        ? availableIds[0]
-        : availableIds[Math.floor(Math.random() * availableIds.length)];
-    const objectResponse = await fetch(`${ArtApi.MET_OBJECT_BASE}${randomId}`);
-    if (!objectResponse.ok) {
-      return this.fetchRandomMetArtwork(categoryId, mode, index + 1, query, excludeIds, attempts + 1);
+        ? availableIds
+        : [...availableIds].sort(() => Math.random() - 0.5);
+
+    const nextExcludeIds = new Set(excludeIds);
+    const batchSize = mode === 'sequential' ? 1 : 5;
+
+    for (let i = 0; i < candidates.length; i += batchSize) {
+      const batch = candidates.slice(i, i + batchSize);
+      const results = await Promise.all(
+        batch.map(async (candidateId) => {
+          try {
+            const objectResponse = await fetch(`${ArtApi.MET_OBJECT_BASE}${candidateId}`);
+            if (!objectResponse.ok) return { candidateId, item: null };
+            const item = await objectResponse.json();
+            return { candidateId, item };
+          } catch {
+            return { candidateId, item: null };
+          }
+        })
+      );
+
+      for (const { candidateId, item } of results) {
+        if (item && (item.primaryImageSmall || item.primaryImage)) {
+          const indexInPage = allIds.indexOf(candidateId);
+          const position = Math.min(total, offset + Math.max(0, indexInPage) + 1);
+
+          return {
+            ...this.normalizeMet(item),
+            categoryLabel: category.label,
+            position,
+            total,
+          };
+        }
+
+        nextExcludeIds.add(`met-${candidateId}`);
+        nextExcludeIds.add(`met-broken-${candidateId}`);
+      }
     }
 
-    const item = await objectResponse.json();
-    if (!item.primaryImageSmall && !item.primaryImage) {
-      const nextExcludeIds = new Set(excludeIds);
-      nextExcludeIds.add(`met-${randomId}`);
-      nextExcludeIds.add(`met-broken-${randomId}`);
-      return this.fetchRandomMetArtwork(categoryId, mode, index + 1, query, nextExcludeIds, attempts + 1);
-    }
-
-    const indexInPage = allIds.indexOf(randomId);
-    const position = Math.min(total, offset + Math.max(0, indexInPage) + 1);
-
-    return {
-      ...this.normalizeMet(item),
-      categoryLabel: category.label,
-      position,
-      total,
-    };
+    return this.fetchRandomMetArtwork(categoryId, mode, index + 10, query, artistOnly, nextExcludeIds, attempts + 1);
   }
 }

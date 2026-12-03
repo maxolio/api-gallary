@@ -16,8 +16,9 @@
 }
 
 .modal::backdrop {
-  background-color: rgba(20, 20, 18, 0.88);
-  backdrop-filter: blur(4px);
+  background-color: var(--modal-backdrop, rgba(20, 20, 18, 0.88));
+  backdrop-filter: blur(6px);
+  transition: background-color 0.35s ease;
 }
 
 .modal__toolbar {
@@ -32,7 +33,19 @@
 .modal__btn {
   min-width: 44px;
   padding: 8px 14px;
+  color: #1f1f1d;
   background-color: rgba(255, 255, 255, 0.92);
+}
+
+.modal__btn--download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 12px;
+}
+
+.modal__btn--download[hidden] {
+  display: none;
 }
 
 .modal__stage {

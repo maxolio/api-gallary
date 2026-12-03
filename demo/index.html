@@ -6,7 +6,7 @@
         content="width=device-width, initial-scale=1.0">
   <title>Тихий музей</title>
   <meta name="theme-color"
-        content="#f8f7f4">
+        content="#f2f0eb">
   <link rel="manifest"
         href="manifest.webmanifest">
   <link rel="apple-touch-icon"
@@ -54,6 +54,28 @@
             hidden></ul>
       </div>
 
+      <button class="header__favorites-btn"
+              type="button"
+              data-js="favorites-toggle"
+              aria-label="Избранное"
+              aria-expanded="false"
+              title="Избранные картины">
+        <svg width="15"
+             height="15"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.9"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        <span class="header__favorites-count"
+              data-js="favorites-count"
+              hidden>0</span>
+      </button>
+
       <button class="header__search-btn"
               type="button"
               data-js="search-toggle"
@@ -73,29 +95,6 @@
           <path d="M21 21l-4.35-4.35"/>
         </svg>
       </button>
-    </div>
-
-    <div class="search-popover"
-         data-js="search-popover"
-         hidden>
-      <form class="search-popover__form"
-            data-js="search-form">
-        <input class="search-popover__input"
-               type="search"
-               data-js="search-input"
-               placeholder="Сюжет или художник (напр. Моне, ночь)..."
-               aria-label="Поиск картин">
-        <button class="btn btn--primary search-popover__submit"
-                type="submit">Найти</button>
-      </form>
-      <div class="search-popover__tags"
-           data-js="search-tags">
-        <button class="search-popover__tag" type="button" data-query="still life">Натюрморты</button>
-        <button class="search-popover__tag" type="button" data-query="impressionism">Импрессионизм</button>
-        <button class="search-popover__tag" type="button" data-query="landscape">Пейзажи</button>
-        <button class="search-popover__tag" type="button" data-query="night">Ночь</button>
-        <button class="search-popover__tag search-popover__tag--reset" type="button" data-js="search-reset" hidden>Сбросить ✕</button>
-      </div>
     </div>
   </header>
 
@@ -127,6 +126,9 @@
 
     <section class="artwork__info"
              aria-live="polite">
+      <span class="artwork__badge"
+            data-js="artwork-badge"
+            hidden>★ Шедевр коллекции</span>
       <h2 class="artwork__title"
           data-js="artwork-title">—
       </h2>
@@ -136,9 +138,69 @@
          data-js="artwork-meta"></p>
       <p class="artwork__description"
          data-js="artwork-description"></p>
-      <button class="btn artwork__translate-btn"
-              type="button"
-              data-js="translate-btn">Перевести / RU</button>
+      <a class="artwork__link"
+         data-js="artwork-link"
+         href=""
+         target="_blank"
+         rel="noopener noreferrer"
+         hidden>
+        <span>Подробно</span>
+        <svg width="14"
+             height="14"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M7 17L17 7"/>
+          <path d="M7 7h10v10"/>
+        </svg>
+      </a>
+      <div class="artwork__actions">
+        <button class="btn artwork__share-btn"
+                type="button"
+                data-js="share-btn">
+          <svg width="14"
+               height="14"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.8"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+            <path d="M8.59 13.51l6.83 3.98"/>
+            <path d="M15.41 6.51l-6.82 3.98"/>
+          </svg>
+          <span data-js="share-label">Поделиться</span>
+        </button>
+        <button class="btn artwork__favorite-btn"
+                type="button"
+                data-js="favorite-btn"
+                aria-pressed="false">
+          <svg class="artwork__favorite-icon"
+               width="14"
+               height="14"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.8"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span data-js="favorite-label">В избранное</span>
+        </button>
+        <button class="btn artwork__translate-btn"
+                type="button"
+                data-js="translate-btn">Перевести / RU</button>
+      </div>
     </section>
   </main>
 
@@ -196,6 +258,26 @@
         data-js="modal"
         aria-label="Просмотр картины">
   <div class="modal__toolbar">
+    <button class="btn modal__btn modal__btn--download"
+            type="button"
+            data-js="modal-download"
+            aria-label="Скачать картину"
+            hidden>
+      <svg width="15"
+           height="15"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="2"
+           stroke-linecap="round"
+           stroke-linejoin="round"
+           aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      <span data-js="modal-download-label">Скачать</span>
+    </button>
     <button class="btn modal__btn"
             type="button"
             data-js="zoom-out"
@@ -232,6 +314,56 @@
     </header>
     <div class="info-modal__body"
          data-js="info-modal-body"></div>
+  </div>
+</dialog>
+
+<dialog class="search-modal"
+        data-js="search-modal"
+        aria-label="Поиск и каталог">
+  <div class="search-modal__card">
+    <header class="search-modal__header">
+      <h2 class="search-modal__title">Поиск и каталог</h2>
+      <div class="search-modal__actions">
+        <button class="search-modal__tag search-modal__tag--reset"
+                type="button"
+                data-js="search-reset"
+                hidden>Сбросить ✕</button>
+        <button class="btn search-modal__close"
+                type="button"
+                data-js="search-close"
+                aria-label="Закрыть">✕</button>
+      </div>
+    </header>
+
+    <form class="search-modal__form"
+          data-js="search-form">
+      <input class="search-modal__input"
+             type="search"
+             data-js="search-input"
+             placeholder="Сюжет или художник (напр. Моне, ночь)..."
+             aria-label="Поиск картин">
+      <button class="btn btn--primary search-modal__submit"
+              type="submit">Найти</button>
+    </form>
+
+    <div class="search-modal__body"
+         data-js="search-tags"></div>
+  </div>
+</dialog>
+
+<dialog class="favorites-modal"
+        data-js="favorites-modal"
+        aria-label="Избранное">
+  <div class="favorites-modal__card">
+    <header class="favorites-modal__header">
+      <h2 class="favorites-modal__title">Избранное</h2>
+      <button class="btn favorites-modal__close"
+              type="button"
+              data-js="favorites-close"
+              aria-label="Закрыть">✕</button>
+    </header>
+    <div class="favorites-modal__body"
+         data-js="favorites-list"></div>
   </div>
 </dialog>
 

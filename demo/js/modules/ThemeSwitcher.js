@@ -2,16 +2,25 @@ const THEMES = [
   {
     id: 'light',
     label: 'Тема: Дневной зал',
+    themeColor: '#f2f0eb',
     icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>`,
   },
   {
     id: 'sepia',
     label: 'Тема: Пергамент',
+    themeColor: '#eee5d4',
     icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.5 2 2.5 3.5 2.5 5a2.5 2.5 0 1 1-5 0c0-1.5 1-3 2.5-5z"/><path d="M9 13h6v7a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-7z"/><path d="M7 21h10"/></svg>`,
+  },
+  {
+    id: 'espresso',
+    label: 'Тема: Кабинет',
+    themeColor: '#1f1b18',
+    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10h12l-2-6H8l-2 6z"/><path d="M12 10v10"/><path d="M8 20h8"/></svg>`,
   },
   {
     id: 'dark',
     label: 'Тема: Ночной зал',
+    themeColor: '#1c2128',
     icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/><path d="M19 3v4"/><path d="M21 5h-4"/></svg>`,
   },
 ];
@@ -45,6 +54,10 @@ export default class ThemeSwitcher {
     }
 
     localStorage.setItem(STORAGE_KEY, theme.id);
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', theme.themeColor);
+    }
     this.button.innerHTML = theme.icon;
     this.button.setAttribute('aria-label', theme.label);
     this.button.title = theme.label;

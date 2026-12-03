@@ -1,7 +1,9 @@
 import ArtApi from './ArtApi.js';
 import ArtworkModal from './ArtworkModal.js';
 import CustomSelect from './CustomSelect.js';
+import FavoritesStore from './FavoritesStore.js';
 import InfoModal from './InfoModal.js';
+import { SEARCH_CATALOG } from './SearchCatalog.js';
 import ThemeSwitcher from './ThemeSwitcher.js';
 import TranslatorApi from './TranslatorApi.js';
 
@@ -10,18 +12,30 @@ export default class Gallery {
     museumSelect: '[data-js="museum-select"]',
     categorySelect: '[data-js="category-select"]',
     searchToggle: '[data-js="search-toggle"]',
-    searchPopover: '[data-js="search-popover"]',
+    searchModal: '[data-js="search-modal"]',
+    searchClose: '[data-js="search-close"]',
     searchForm: '[data-js="search-form"]',
     searchInput: '[data-js="search-input"]',
     searchTags: '[data-js="search-tags"]',
     searchReset: '[data-js="search-reset"]',
+    favoritesToggle: '[data-js="favorites-toggle"]',
+    favoritesCount: '[data-js="favorites-count"]',
+    favoritesModal: '[data-js="favorites-modal"]',
+    favoritesClose: '[data-js="favorites-close"]',
+    favoritesList: '[data-js="favorites-list"]',
+    shareBtn: '[data-js="share-btn"]',
+    shareLabel: '[data-js="share-label"]',
+    favoriteBtn: '[data-js="favorite-btn"]',
+    favoriteLabel: '[data-js="favorite-label"]',
     translateBtn: '[data-js="translate-btn"]',
     image: '[data-js="artwork-image"]',
     status: '[data-js="artwork-status"]',
+    badge: '[data-js="artwork-badge"]',
     title: '[data-js="artwork-title"]',
     artist: '[data-js="artwork-artist"]',
     meta: '[data-js="artwork-meta"]',
     description: '[data-js="artwork-description"]',
+    link: '[data-js="artwork-link"]',
     prevBtn: '[data-js="prev-btn"]',
     nextBtn: '[data-js="next-btn"]',
     aboutProjectBtn: '[data-js="about-project-btn"]',
@@ -32,8 +46,11 @@ export default class Gallery {
   constructor() {
     this.api = new ArtApi();
     this.translator = new TranslatorApi();
+    this.favorites = new FavoritesStore();
     this.modal = new ArtworkModal();
     this.infoModal = new InfoModal();
+    this.loadRequestId = 0;
+    this.shareTimer = null;
     this.state = {
       museum: 'met',
       category: 'all',
@@ -41,6 +58,7 @@ export default class Gallery {
       nextIndex: 0,
       query: '',
       queryLabel: '',
+      artistOnly: false,
       history: [],
       currentIndex: -1,
     };
@@ -49,18 +67,30 @@ export default class Gallery {
       museumSelect: document.querySelector(this.selectors.museumSelect),
       categorySelect: document.querySelector(this.selectors.categorySelect),
       searchToggle: document.querySelector(this.selectors.searchToggle),
-      searchPopover: document.querySelector(this.selectors.searchPopover),
+      searchModal: document.querySelector(this.selectors.searchModal),
+      searchClose: document.querySelector(this.selectors.searchClose),
       searchForm: document.querySelector(this.selectors.searchForm),
       searchInput: document.querySelector(this.selectors.searchInput),
       searchTags: document.querySelector(this.selectors.searchTags),
       searchReset: document.querySelector(this.selectors.searchReset),
+      favoritesToggle: document.querySelector(this.selectors.favoritesToggle),
+      favoritesCount: document.querySelector(this.selectors.favoritesCount),
+      favoritesModal: document.querySelector(this.selectors.favoritesModal),
+      favoritesClose: document.querySelector(this.selectors.favoritesClose),
+      favoritesList: document.querySelector(this.selectors.favoritesList),
+      shareBtn: document.querySelector(this.selectors.shareBtn),
+      shareLabel: document.querySelector(this.selectors.shareLabel),
+      favoriteBtn: document.querySelector(this.selectors.favoriteBtn),
+      favoriteLabel: document.querySelector(this.selectors.favoriteLabel),
       translateBtn: document.querySelector(this.selectors.translateBtn),
       image: document.querySelector(this.selectors.image),
       status: document.querySelector(this.selectors.status),
+      badge: document.querySelector(this.selectors.badge),
       title: document.querySelector(this.selectors.title),
       artist: document.querySelector(this.selectors.artist),
       meta: document.querySelector(this.selectors.meta),
       description: document.querySelector(this.selectors.description),
+      link: document.querySelector(this.selectors.link),
       prevBtn: document.querySelector(this.selectors.prevBtn),
       nextBtn: document.querySelector(this.selectors.nextBtn),
       aboutProjectBtn: document.querySelector(this.selectors.aboutProjectBtn),
@@ -83,6 +113,8 @@ export default class Gallery {
     });
 
     this.renderCategoryOptions(this.state.museum);
+    this.renderSearchCatalog(this.state.museum);
+    this.updateFavoritesCounter();
     this.bindEvents();
     this.loadNextArtwork();
   }
@@ -97,16 +129,88 @@ export default class Gallery {
     this.categorySelect.setOptions(categories, this.state.category);
   }
 
+  renderSearchCatalog(museum) {
+    const groups = SEARCH_CATALOG[museum] || [];
+    const fragment = document.createDocumentFragment();
+
+    groups.forEach((group) => {
+      const section = document.createElement('section');
+      section.className = 'search-modal__group';
+      section.setAttribute('aria-labelledby', `cat-${group.id}`);
+
+      const title = document.createElement('h3');
+      title.className = 'search-modal__group-title';
+      title.id = `cat-${group.id}`;
+      title.textContent = group.title;
+
+      const tagsWrap = document.createElement('div');
+      tagsWrap.className = 'search-modal__tags';
+
+      group.tags.forEach(({ query, label, onlyMentions }) => {
+        if (group.hasRelated) {
+          const mentionsBtn = document.createElement('button');
+          mentionsBtn.className = 'search-modal__tag';
+          mentionsBtn.type = 'button';
+          mentionsBtn.dataset.query = query;
+          mentionsBtn.textContent = `${label} / Влияние`;
+
+          if (onlyMentions) {
+            tagsWrap.appendChild(mentionsBtn);
+            return;
+          }
+
+          const mainBtn = document.createElement('button');
+          mainBtn.className = 'search-modal__tag';
+          mainBtn.type = 'button';
+          mainBtn.dataset.query = query;
+          mainBtn.dataset.artistOnly = 'true';
+          mainBtn.textContent = label;
+
+          tagsWrap.append(mainBtn, mentionsBtn);
+          return;
+        }
+
+        const btn = document.createElement('button');
+        btn.className = 'search-modal__tag';
+        btn.type = 'button';
+        btn.dataset.query = query;
+        btn.textContent = label;
+        tagsWrap.appendChild(btn);
+      });
+
+      section.append(title, tagsWrap);
+      fragment.appendChild(section);
+    });
+
+    this.elements.searchTags.replaceChildren(fragment);
+    this.updateActiveSearchTag(this.state.queryLabel ? this.state.query : '', this.state.artistOnly);
+  }
+
   bindEvents() {
     this.elements.prevBtn.addEventListener('click', () => this.showPrevArtwork());
     this.elements.nextBtn.addEventListener('click', () => this.loadNextArtwork());
     this.elements.status.addEventListener('click', () => this.toggleMode());
+    this.elements.shareBtn.addEventListener('click', () => this.shareCurrentArtwork());
+    this.elements.favoriteBtn.addEventListener('click', () => this.toggleFavoriteCurrentArtwork());
     this.elements.translateBtn.addEventListener('click', () => this.toggleTranslation());
     this.elements.image.addEventListener('click', () => this.openCurrentArtworkModal());
 
-    this.elements.searchToggle.addEventListener('click', (event) => {
-      event.stopPropagation();
-      this.toggleSearchPopover();
+    this.elements.searchToggle.addEventListener('click', () => {
+      this.openSearchModal();
+    });
+
+    this.elements.searchClose.addEventListener('click', () => {
+      this.closeSearchModal();
+    });
+
+    this.elements.searchModal.addEventListener('click', (event) => {
+      if (event.target === this.elements.searchModal) {
+        this.closeSearchModal();
+      }
+    });
+
+    this.elements.searchModal.addEventListener('close', () => {
+      this.elements.searchToggle.setAttribute('aria-expanded', 'false');
     });
 
     this.elements.searchForm.addEventListener('submit', (event) => {
@@ -117,25 +221,42 @@ export default class Gallery {
     this.elements.searchTags.addEventListener('click', (event) => {
       const tagBtn = event.target.closest('[data-query]');
       if (tagBtn) {
-        this.applySearch(tagBtn.dataset.query, tagBtn.textContent);
+        const customLabel = tagBtn.dataset.label || tagBtn.textContent;
+        const artistOnly = tagBtn.dataset.artistOnly === 'true';
+        this.applySearch(tagBtn.dataset.query, customLabel, artistOnly);
       }
     });
 
     this.elements.searchReset.addEventListener('click', () => this.resetSearch());
 
-    document.addEventListener('click', (event) => {
-      if (
-        !this.elements.searchPopover.hidden &&
-        !this.elements.searchPopover.contains(event.target) &&
-        !this.elements.searchToggle.contains(event.target)
-      ) {
-        this.closeSearchPopover();
+    this.elements.favoritesToggle.addEventListener('click', () => {
+      this.openFavoritesModal();
+    });
+
+    this.elements.favoritesClose.addEventListener('click', () => {
+      this.closeFavoritesModal();
+    });
+
+    this.elements.favoritesModal.addEventListener('click', (event) => {
+      if (event.target === this.elements.favoritesModal) {
+        this.closeFavoritesModal();
       }
     });
 
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        this.closeSearchPopover();
+    this.elements.favoritesModal.addEventListener('close', () => {
+      this.elements.favoritesToggle.setAttribute('aria-expanded', 'false');
+    });
+
+    this.elements.favoritesList.addEventListener('click', (event) => {
+      const removeBtn = event.target.closest('[data-remove-id]');
+      if (removeBtn) {
+        this.removeFavoriteArtwork(removeBtn.dataset.removeId);
+        return;
+      }
+
+      const openBtn = event.target.closest('[data-open-id]');
+      if (openBtn) {
+        this.openFavoriteArtwork(openBtn.dataset.openId);
       }
     });
     this.elements.aboutProjectBtn.addEventListener('click', () => {
@@ -147,26 +268,35 @@ export default class Gallery {
     });
   }
 
-  toggleSearchPopover() {
-    if (this.elements.searchPopover.hidden) {
-      this.elements.searchPopover.hidden = false;
+  openSearchModal() {
+    if (!this.elements.searchModal.open) {
+      this.elements.searchModal.showModal();
       this.elements.searchToggle.setAttribute('aria-expanded', 'true');
       this.elements.searchInput.focus();
-    } else {
-      this.closeSearchPopover();
     }
   }
 
-  closeSearchPopover() {
-    this.elements.searchPopover.hidden = true;
-    this.elements.searchToggle.setAttribute('aria-expanded', 'false');
+  closeSearchModal() {
+    if (this.elements.searchModal.open) {
+      this.elements.searchModal.close();
+    }
   }
 
-  async applySearch(rawQuery, customLabel = '') {
+  updateActiveSearchTag(activeQuery = '', artistOnly = false) {
+    const tags = this.elements.searchTags.querySelectorAll('[data-query]');
+    tags.forEach((tag) => {
+      const isSameQuery = Boolean(activeQuery) && tag.dataset.query === activeQuery;
+      const isSameMode = (tag.dataset.artistOnly === 'true') === artistOnly;
+      tag.classList.toggle('is-active', isSameQuery && isSameMode);
+    });
+  }
+
+  async applySearch(rawQuery, customLabel = '', artistOnly = false) {
     const clean = rawQuery.trim();
     if (!clean) return;
 
-    this.closeSearchPopover();
+    this.closeSearchModal();
+    this.updateActiveSearchTag(customLabel ? clean : '', artistOnly);
     let apiQuery = clean;
     if (!customLabel && /[а-яё]/i.test(clean)) {
       try {
@@ -178,6 +308,7 @@ export default class Gallery {
 
     this.state.query = apiQuery;
     this.state.queryLabel = customLabel || clean;
+    this.state.artistOnly = artistOnly;
     this.state.nextIndex = 0;
     this.state.currentIndex = this.state.history.length - 1;
     this.elements.searchToggle.classList.add('is-active');
@@ -186,9 +317,11 @@ export default class Gallery {
   }
 
   resetSearch() {
-    this.closeSearchPopover();
+    this.closeSearchModal();
+    this.updateActiveSearchTag('', false);
     this.state.query = '';
     this.state.queryLabel = '';
+    this.state.artistOnly = false;
     this.state.nextIndex = 0;
     this.elements.searchInput.value = '';
     this.elements.searchToggle.classList.remove('is-active');
@@ -232,8 +365,15 @@ export default class Gallery {
 
     this.state.museum = museum;
     this.state.category = 'all';
+    this.state.query = '';
+    this.state.queryLabel = '';
+    this.state.artistOnly = false;
     this.state.nextIndex = 0;
+    this.elements.searchInput.value = '';
+    this.elements.searchToggle.classList.remove('is-active');
+    this.elements.searchReset.hidden = true;
     this.renderCategoryOptions(museum);
+    this.renderSearchCatalog(museum);
     this.state.currentIndex = this.state.history.length - 1;
     this.loadNextArtwork();
   }
@@ -252,7 +392,11 @@ export default class Gallery {
     if (!artwork) return;
 
     const fullUrl = artwork.imageFull || artwork.imageWeb;
-    this.modal.open(fullUrl, this.elements.image.alt);
+    this.modal.open(fullUrl, this.elements.image.alt, {
+      canDownload: artwork.isPublicDomain,
+      filename: `${artwork.id}.jpg`,
+      colorSrc: artwork.imageWeb,
+    });
   }
 
   formatMeta(artwork) {
@@ -267,26 +411,198 @@ export default class Gallery {
       ? artwork.translation
       : {
           title: artwork.title,
+          artist: artwork.artist,
           meta: this.formatMeta(artwork),
           description: artwork.description,
         };
 
+    this.elements.image.hidden = false;
     this.elements.image.src = artwork.imageWeb;
     this.elements.image.alt = view.title;
 
     this.updateStatusBar(artwork);
 
+    this.elements.badge.hidden = !artwork.isHighlight;
     this.elements.title.textContent = view.title;
-    this.elements.artist.textContent = artwork.artist;
+    this.elements.artist.textContent = view.artist;
     this.elements.meta.textContent = view.meta;
     this.elements.description.textContent = view.description;
     this.elements.description.hidden = !view.description;
+    this.elements.link.href = artwork.url || '';
+    this.elements.link.hidden = !artwork.url;
 
     this.elements.translateBtn.textContent = isTranslated
       ? 'Оригинал / EN'
       : 'Перевести / RU';
     this.elements.translateBtn.disabled = false;
+    this.elements.shareBtn.disabled = false;
+    this.elements.favoriteBtn.disabled = false;
+    this.updateFavoriteButton(artwork);
     this.elements.prevBtn.disabled = this.state.currentIndex <= 0;
+  }
+
+  updateFavoriteButton(artwork) {
+    const isSaved = this.favorites.has(artwork?.id);
+    this.elements.favoriteBtn.classList.toggle('is-active', isSaved);
+    this.elements.favoriteBtn.setAttribute('aria-pressed', String(isSaved));
+    this.elements.favoriteLabel.textContent = isSaved ? 'В избранном' : 'В избранное';
+  }
+
+  toggleFavoriteCurrentArtwork() {
+    const artwork = this.state.history[this.state.currentIndex];
+    if (!artwork) return;
+
+    this.favorites.toggle(artwork);
+    this.updateFavoriteButton(artwork);
+    this.updateFavoritesCounter();
+  }
+
+  updateFavoritesCounter() {
+    const count = this.favorites.count();
+    this.elements.favoritesCount.textContent = String(count);
+    this.elements.favoritesCount.hidden = count === 0;
+    this.elements.favoritesToggle.classList.toggle('has-items', count > 0);
+  }
+
+  openFavoritesModal() {
+    this.renderFavoritesList();
+    if (!this.elements.favoritesModal.open) {
+      this.elements.favoritesModal.showModal();
+      this.elements.favoritesToggle.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  closeFavoritesModal() {
+    if (this.elements.favoritesModal.open) {
+      this.elements.favoritesModal.close();
+    }
+  }
+
+  renderFavoritesList() {
+    const items = this.favorites.getAll();
+    if (items.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'favorites-modal__empty';
+      empty.textContent = 'Пока пусто. Нажмите «В избранное» под любой картиной, чтобы сохранить её сюда.';
+      this.elements.favoritesList.replaceChildren(empty);
+      return;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'favorites-modal__grid';
+
+    items.forEach((item) => {
+      const card = document.createElement('article');
+      card.className = 'favorites-item';
+
+      const view = item.isTranslated && item.translation ? item.translation : item;
+
+      const openBtn = document.createElement('button');
+      openBtn.className = 'favorites-item__open';
+      openBtn.type = 'button';
+      openBtn.dataset.openId = item.id;
+
+      const img = document.createElement('img');
+      img.className = 'favorites-item__thumb';
+      img.src = item.imageWeb;
+      img.alt = view.title;
+      img.loading = 'lazy';
+
+      const info = document.createElement('div');
+      info.className = 'favorites-item__info';
+
+      const title = document.createElement('h3');
+      title.className = 'favorites-item__title';
+      title.textContent = view.title;
+
+      const artist = document.createElement('p');
+      artist.className = 'favorites-item__artist';
+      artist.textContent = view.artist;
+
+      info.append(title, artist);
+      openBtn.append(img, info);
+
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'favorites-item__remove';
+      removeBtn.type = 'button';
+      removeBtn.dataset.removeId = item.id;
+      removeBtn.setAttribute('aria-label', `Удалить «${view.title}» из избранного`);
+      removeBtn.textContent = '✕';
+
+      card.append(openBtn, removeBtn);
+      grid.appendChild(card);
+    });
+
+    this.elements.favoritesList.replaceChildren(grid);
+  }
+
+  openFavoriteArtwork(id) {
+    const saved = this.favorites.getAll().find((item) => item.id === id);
+    if (!saved) return;
+
+    this.loadRequestId += 1;
+    this.elements.nextBtn.disabled = false;
+
+    const existingIndex = this.state.history.findIndex((item) => item.id === id);
+    if (existingIndex !== -1) {
+      this.state.currentIndex = existingIndex;
+      this.render(this.state.history[existingIndex]);
+    } else {
+      const artwork = {
+        ...saved,
+        categoryLabel: 'Избранное',
+      };
+      this.state.history.push(artwork);
+      this.state.currentIndex = this.state.history.length - 1;
+      this.render(artwork);
+    }
+
+    this.closeFavoritesModal();
+  }
+
+  removeFavoriteArtwork(id) {
+    this.favorites.remove(id);
+    this.updateFavoritesCounter();
+    this.renderFavoritesList();
+
+    const currentArtwork = this.state.history[this.state.currentIndex];
+    if (currentArtwork?.id === id) {
+      this.updateFavoriteButton(currentArtwork);
+    }
+  }
+
+  async shareCurrentArtwork() {
+    const artwork = this.state.history[this.state.currentIndex];
+    if (!artwork) return;
+
+    const title = artwork.isTranslated && artwork.translation?.title
+      ? artwork.translation.title
+      : artwork.title;
+    const artist = artwork.isTranslated && artwork.translation?.artist
+      ? artwork.translation.artist
+      : artwork.artist;
+    const url = artwork.url || window.location.href;
+    const text = `${title} — ${artist}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      this.elements.shareLabel.textContent = 'Скопировано ✓';
+      clearTimeout(this.shareTimer);
+      this.shareTimer = setTimeout(() => {
+        this.elements.shareLabel.textContent = 'Поделиться';
+      }, 2000);
+    } catch (error) {
+      console.error('Ошибка копирования:', error);
+    }
   }
 
   async toggleTranslation() {
@@ -295,6 +611,7 @@ export default class Gallery {
 
     if (artwork.translation) {
       artwork.isTranslated = !artwork.isTranslated;
+      this.favorites.update(artwork);
       this.render(artwork);
       return;
     }
@@ -306,23 +623,34 @@ export default class Gallery {
       const originalMeta = this.formatMeta(artwork);
 
       const title = await this.translator.translate(artwork.title);
+      const artist = artwork.artist && artwork.artist !== 'Автор неизвестен'
+        ? await this.translator.translate(artwork.artist)
+        : artwork.artist;
       const meta = originalMeta ? await this.translator.translate(originalMeta) : '';
       const description = artwork.description
         ? await this.translator.translate(artwork.description)
         : '';
 
-      artwork.translation = { title, meta, description };
+      artwork.translation = { title, artist, meta, description };
       artwork.isTranslated = true;
-      this.render(artwork);
+      this.favorites.update(artwork);
+
+      if (this.state.history[this.state.currentIndex]?.id === artwork.id) {
+        this.render(artwork);
+      }
     } catch (error) {
       console.error('Ошибка перевода:', error);
-      this.elements.translateBtn.textContent = 'Ошибка перевода';
-      this.elements.translateBtn.disabled = false;
+      if (this.state.history[this.state.currentIndex]?.id === artwork.id) {
+        this.elements.translateBtn.textContent = 'Ошибка перевода';
+        this.elements.translateBtn.disabled = false;
+      }
     }
   }
 
   showPrevArtwork() {
     if (this.state.currentIndex > 0) {
+      this.loadRequestId += 1;
+      this.elements.nextBtn.disabled = false;
       this.state.currentIndex -= 1;
       this.render(this.state.history[this.state.currentIndex]);
     }
@@ -330,13 +658,18 @@ export default class Gallery {
 
   async loadNextArtwork() {
     if (this.state.currentIndex < this.state.history.length - 1) {
+      this.loadRequestId += 1;
+      this.elements.nextBtn.disabled = false;
       this.state.currentIndex += 1;
       this.render(this.state.history[this.state.currentIndex]);
       return;
     }
 
+    const requestId = ++this.loadRequestId;
     this.elements.nextBtn.disabled = true;
+    this.elements.shareBtn.disabled = true;
     this.elements.translateBtn.disabled = true;
+    this.elements.favoriteBtn.disabled = true;
     this.elements.title.textContent = 'Загружаем шедевр…';
 
     try {
@@ -347,8 +680,12 @@ export default class Gallery {
         mode: this.state.mode,
         index: this.state.nextIndex,
         query: this.state.query,
+        artistOnly: this.state.artistOnly,
         excludeIds,
       });
+
+      if (requestId !== this.loadRequestId) return;
+
       artwork.queryLabel = this.state.queryLabel;
       if (this.state.mode === 'sequential' && artwork.position) {
         this.state.nextIndex = artwork.position;
@@ -357,10 +694,21 @@ export default class Gallery {
       this.state.currentIndex = this.state.history.length - 1;
       this.render(artwork);
     } catch (error) {
+      if (requestId !== this.loadRequestId) return;
+
+      this.elements.image.hidden = true;
+      this.elements.badge.hidden = true;
       this.elements.title.textContent = 'Не удалось загрузить картину';
+      this.elements.artist.textContent = '';
+      this.elements.meta.textContent = '';
       this.elements.description.textContent = `Ошибка: ${error.message}`;
+      this.elements.description.hidden = false;
+      this.elements.link.hidden = true;
+      this.elements.prevBtn.disabled = this.state.currentIndex <= 0;
     } finally {
-      this.elements.nextBtn.disabled = false;
+      if (requestId === this.loadRequestId) {
+        this.elements.nextBtn.disabled = false;
+      }
     }
   }
 }
