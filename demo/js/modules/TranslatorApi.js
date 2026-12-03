@@ -82,7 +82,8 @@ export default class TranslatorApi {
    * Основной переводчик: Google Translate (client=gtx).
    */
   async translateWithGoogle(text, langPair = 'en|ru') {
-    const [sl, tl] = langPair.split('|');
+    const [rawSl, tl] = langPair.split('|');
+    const sl = tl === 'ru' && rawSl === 'en' ? 'auto' : rawSl;
     const chunks = this.splitText(text, TranslatorApi.GOOGLE_CHUNK_LENGTH);
     const translatedChunks = [];
 

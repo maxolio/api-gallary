@@ -100,8 +100,18 @@ export default class Gallery {
 
     this.themeSwitcher = new ThemeSwitcher(this.elements.themeToggle);
 
+    const museumCountries = {
+      met: 'США',
+      cleveland: 'США',
+      smk: 'Дания',
+    };
+
     this.museumSelect = new CustomSelect(this.elements.museumSelect, {
-      options: Object.entries(ArtApi.MUSEUMS).map(([id, label]) => ({ id, label })),
+      options: Object.entries(ArtApi.MUSEUMS).map(([id, label]) => ({
+        id,
+        label,
+        meta: museumCountries[id] || '',
+      })),
       value: this.state.museum,
       label: 'Музей',
       onChange: (museum) => this.changeMuseum(museum),
@@ -306,6 +316,8 @@ export default class Gallery {
       }
     }
 
+    this.state.category = 'all';
+    this.categorySelect.setValue('all');
     this.state.query = apiQuery;
     this.state.queryLabel = customLabel || clean;
     this.state.artistOnly = artistOnly;
