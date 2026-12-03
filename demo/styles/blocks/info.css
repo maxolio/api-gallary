@@ -1,0 +1,33 @@
+.artwork-info {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(16px, 3vw, 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.artwork-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3.2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.artwork-artist {
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.artwork-meta {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.artwork-description {
+  margin-top: 6px;
+  color: var(--text);
+  font-size: 1rem;
+  max-width: 65ch; /* Оптимальная ширина строки для чтения */
+}

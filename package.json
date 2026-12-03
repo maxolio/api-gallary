@@ -1,0 +1,16 @@
+{
+  "name": "api-gallary",
+  "version": "1.0.0",
+  "description": "Тихий музей — минималистичная цифровая галерея на чистом HTML, CSS и JS",
+  "scripts": {
+    "demo": "live-server demo",
+    "my": "live-server my"
+  },
+  "keywords": [
+    "javascript",
+    "api",
+    "gallery",
+    "artic"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,9 @@
+@import "./0-global/fonts.css";
+@import "./0-global/variables.css";
+@import "./0-global/globals.css";
+
+@import "./blocks/header.css";
+@import "./blocks/artwork.css";
+@import "./blocks/controls.css";
+@import "./blocks/info.css";
+@import "./blocks/footer.css";
