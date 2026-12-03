@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+  <title>Тихий музей</title>
+  <link rel="stylesheet"
+        href="styles/styles.css">
+  <script type="module"
+          src="js/main.js"></script>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <h1 class="header__logo">Тихий музей</h1>
+    <p class="header__meta"
+       data-js="header-meta">Загрузка коллекции…
+    </p>
+  </header>
+
+  <main class="artwork">
+    <figure class="artwork__frame">
+      <img class="artwork__image"
+           data-js="artwork-image"
+           src=""
+           alt="Произведение искусства"
+      >
+    </figure>
+
+    <nav class="controls"
+         aria-label="Навигация по картинам">
+      <button class="btn"
+              type="button"
+              data-js="prev-btn"
+              disabled>← Назад</button>
+      <button class="btn btn--primary"
+              type="button"
+              data-js="next-btn">Вперёд →</button>
+    </nav>
+
+    <section class="artwork__info"
+             aria-live="polite">
+      <h2 class="artwork__title"
+          data-js="artwork-title">—
+      </h2>
+      <p class="artwork__artist"
+         data-js="artwork-artist"></p>
+      <p class="artwork__meta"
+         data-js="artwork-meta"></p>
+      <p class="artwork__description"
+         data-js="artwork-description"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Коллекция Cleveland Museum of Art
+  </footer>
+</div>
+
+
+</body>
+</html>

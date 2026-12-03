@@ -8,7 +8,7 @@
   font: inherit;
   font-size: 0.95rem;
   min-height: 44px; /* Минимальная зона нажатия по Apple HIG */
-  padding: 10px 22px;
+  padding: clamp(8px, 1.5vw, 10px) clamp(16px, 3vw, 22px);
   border-radius: 999px;
   border: 1px solid var(--border);
   background-color: var(--surface);
@@ -29,13 +29,13 @@
   cursor: not-allowed;
 }
 
-.btn-primary {
+.btn--primary {
   background-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-text);
   border-color: var(--accent);
 }
 
-.btn-primary:hover:not(:disabled) {
+.btn--primary:hover:not(:disabled) {
   background-color: var(--accent-hover);
 }
 
@@ -44,7 +44,7 @@
     width: 100%;
   }
 
-  .btn {
+  .controls .btn {
     flex: 1;
   }
 }

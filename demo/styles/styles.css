@@ -3,7 +3,11 @@
 @import "./0-global/globals.css";
 
 @import "./blocks/header.css";
+@import "./blocks/select.css";
+@import "./blocks/search.css";
 @import "./blocks/artwork.css";
 @import "./blocks/controls.css";
 @import "./blocks/info.css";
 @import "./blocks/footer.css";
+@import "./blocks/modal.css";
+@import "./blocks/info-modal.css";

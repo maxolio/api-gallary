@@ -2,45 +2,238 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
   <title>Тихий музей</title>
-  <link rel="stylesheet" href="styles/styles.css">
+  <meta name="theme-color"
+        content="#f8f7f4">
+  <link rel="manifest"
+        href="manifest.webmanifest">
+  <link rel="apple-touch-icon"
+        href="icons/icon-192.png">
+  <link rel="stylesheet"
+        href="styles/styles.css">
+  <script type="module"
+          src="js/main.js"></script>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <h1 class="logo">Тихий музей</h1>
-      <p class="header-meta" id="headerMeta">Загрузка коллекции…</p>
-    </header>
+<div class="container">
+  <header class="header">
+    <h1 class="header__logo">
+      <span class="header__logo-first">Тихий</span>
+      <span class="header__logo-second">музей</span>
+    </h1>
+    <div class="header__actions">
+      <div class="select"
+           data-js="museum-select">
+        <button class="select__trigger"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded="false">
+          <span class="select__value">Музей</span>
+          <span class="select__arrow"
+                aria-hidden="true"></span>
+        </button>
+        <ul class="select__list"
+            role="listbox"
+            hidden></ul>
+      </div>
 
-    <main class="artwork-view">
-      <figure class="artwork-frame">
-        <img
-          id="artworkImage"
-          class="artwork-image"
-          src=""
-          alt="Произведение искусства"
-        >
-      </figure>
+      <div class="select select--right"
+           data-js="category-select">
+        <button class="select__trigger"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded="false">
+          <span class="select__value">Раздел</span>
+          <span class="select__arrow"
+                aria-hidden="true"></span>
+        </button>
+        <ul class="select__list"
+            role="listbox"
+            hidden></ul>
+      </div>
 
-      <nav class="controls" aria-label="Навигация по картинам">
-        <button type="button" id="prevBtn" class="btn" disabled>← Назад</button>
-        <button type="button" id="nextBtn" class="btn btn-primary">Вперёд →</button>
-      </nav>
+      <button class="header__search-btn"
+              type="button"
+              data-js="search-toggle"
+              aria-label="Поиск картин"
+              aria-expanded="false"
+              title="Поиск по картинам">
+        <svg width="15"
+             height="15"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.9"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M21 21l-4.35-4.35"/>
+        </svg>
+      </button>
+    </div>
 
-      <section class="artwork-info" aria-live="polite">
-        <h2 id="artworkTitle" class="artwork-title">—</h2>
-        <p id="artworkArtist" class="artwork-artist"></p>
-        <p id="artworkMeta" class="artwork-meta"></p>
-        <p id="artworkDescription" class="artwork-description"></p>
-      </section>
-    </main>
+    <div class="search-popover"
+         data-js="search-popover"
+         hidden>
+      <form class="search-popover__form"
+            data-js="search-form">
+        <input class="search-popover__input"
+               type="search"
+               data-js="search-input"
+               placeholder="Сюжет или художник (напр. Моне, ночь)..."
+               aria-label="Поиск картин">
+        <button class="btn btn--primary search-popover__submit"
+                type="submit">Найти</button>
+      </form>
+      <div class="search-popover__tags"
+           data-js="search-tags">
+        <button class="search-popover__tag" type="button" data-query="still life">Натюрморты</button>
+        <button class="search-popover__tag" type="button" data-query="impressionism">Импрессионизм</button>
+        <button class="search-popover__tag" type="button" data-query="landscape">Пейзажи</button>
+        <button class="search-popover__tag" type="button" data-query="night">Ночь</button>
+        <button class="search-popover__tag search-popover__tag--reset" type="button" data-js="search-reset" hidden>Сбросить ✕</button>
+      </div>
+    </div>
+  </header>
 
-    <footer class="footer">
-      Коллекция Cleveland Museum of Art
-    </footer>
+  <main class="artwork">
+    <figure class="artwork__frame">
+      <img class="artwork__image"
+           data-js="artwork-image"
+           src=""
+           alt="Произведение искусства"
+      >
+    </figure>
+
+    <button class="artwork__status"
+            type="button"
+            data-js="artwork-status"
+            aria-live="polite"
+            title="Переключить режим: случайно / по порядку">—</button>
+
+    <nav class="controls"
+         aria-label="Навигация по картинам">
+      <button class="btn"
+              type="button"
+              data-js="prev-btn"
+              disabled>Назад</button>
+      <button class="btn btn--primary"
+              type="button"
+              data-js="next-btn">Вперёд</button>
+    </nav>
+
+    <section class="artwork__info"
+             aria-live="polite">
+      <h2 class="artwork__title"
+          data-js="artwork-title">—
+      </h2>
+      <p class="artwork__artist"
+         data-js="artwork-artist"></p>
+      <p class="artwork__meta"
+         data-js="artwork-meta"></p>
+      <p class="artwork__description"
+         data-js="artwork-description"></p>
+      <button class="btn artwork__translate-btn"
+              type="button"
+              data-js="translate-btn">Перевести / RU</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <button class="btn footer__btn"
+            type="button"
+            data-js="about-project-btn">
+      <svg class="footer__icon"
+           width="15"
+           height="15"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="1.8"
+           stroke-linecap="round"
+           stroke-linejoin="round"
+           aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 16v-4"/>
+        <path d="M12 8h.01"/>
+      </svg>
+      <span>О проекте</span>
+    </button>
+    <button class="btn footer__theme-btn"
+            type="button"
+            data-js="theme-toggle"
+            aria-label="Сменить тему оформления"></button>
+    <button class="btn footer__btn"
+            type="button"
+            data-js="about-museum-btn">
+      <svg class="footer__icon"
+           width="15"
+           height="15"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="1.8"
+           stroke-linecap="round"
+           stroke-linejoin="round"
+           aria-hidden="true">
+        <path d="M3 10h18"/>
+        <path d="M5 10v8"/>
+        <path d="M9 10v8"/>
+        <path d="M15 10v8"/>
+        <path d="M19 10v8"/>
+        <path d="M2 21h20"/>
+        <path d="M12 3l9 7H3l9-7z"/>
+      </svg>
+      <span>О музее</span>
+    </button>
+  </footer>
+</div>
+
+<dialog class="modal"
+        data-js="modal"
+        aria-label="Просмотр картины">
+  <div class="modal__toolbar">
+    <button class="btn modal__btn"
+            type="button"
+            data-js="zoom-out"
+            aria-label="Уменьшить">−</button>
+    <button class="btn modal__btn"
+            type="button"
+            data-js="zoom-in"
+            aria-label="Увеличить">+</button>
+    <button class="btn modal__btn"
+            type="button"
+            data-js="modal-close"
+            aria-label="Закрыть">✕</button>
   </div>
+  <div class="modal__stage"
+       data-js="modal-stage">
+    <img class="modal__image"
+         data-js="modal-image"
+         src=""
+         alt="">
+  </div>
+</dialog>
 
-  <script type="module" src="js/main.js"></script>
+<dialog class="info-modal"
+        data-js="info-modal"
+        aria-label="Информация">
+  <div class="info-modal__card">
+    <header class="info-modal__header">
+      <h2 class="info-modal__title"
+          data-js="info-modal-title"></h2>
+      <button class="btn info-modal__close"
+              type="button"
+              data-js="info-modal-close"
+              aria-label="Закрыть">✕</button>
+    </header>
+    <div class="info-modal__body"
+         data-js="info-modal-body"></div>
+  </div>
+</dialog>
+
 </body>
 </html>
