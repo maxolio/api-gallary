@@ -3,15 +3,15 @@ const INFO_CONTENT = {
     titleFirst: 'О проекте',
     titleSecond: '«Музей в кармане»',
     facts: [
-      { label: 'Формат', value: 'Независимая цифровая галерея' },
-      { label: 'Собрание', value: 'Три музея и 23 000 картин' },
-      { label: 'Перевод', value: 'Google Translate + MyMemory (en → ru)' },
-      { label: 'Механика', value: 'Рандомайзер с историей просмотров' },
+      { label: 'Формат', value: 'Карманная цифровая галерея' },
+      { label: 'Собрание', value: '3 музея мира, более 17 000 картин' },
+      { label: 'Лицензия', value: 'Открытые архивы (Open Access, CC0)' },
+      { label: 'Возможности', value: 'Поиск, избранное, зум и перевод (RU)' },
     ],
     paragraphs: [
-      '«Музей в кармане» — минималистичная галерея-рандомайзер для неспешного знакомства с мировой живописью без рекламного шума, бесконечных лент и лишних отвлечений.',
-      'Выберите музей и интересующий раздел в шапке: при каждом нажатии «Вперёд» приложение случайно выбирает новую картину из коллекции, а кнопкой «Назад» всегда можно вернуться к предыдущим. Нажав на плашку со счётчиком под картиной, можно отключить рандом и листать работы строго по порядку.',
-      'Галерея работает напрямую с открытыми API музеев мира (Open Access): вы видите реальные экспонаты в высоком разрешении, можете рассмотреть мазки в режиме зума и при желании перевести описание на русский язык.',
+      '«Музей в кармане» — спокойная галерея мировой живописи, которая всегда под рукой. Без рекламы, бесконечных лент и лишнего шума — только вы и картина.',
+      'Под картиной можно выбрать музей, раздел или открыть поиск по художникам и сюжетам. Кнопка «Вперёд» открывает новую случайную работу, «Назад» возвращает к предыдущей, а кнопка режима рядом со счётчиком переключает случайный показ на просмотр подряд.',
+      'Все произведения загружаются напрямую из открытых архивов музеев мира в высоком разрешении: вы можете приблизить картину и рассмотреть мазки, сохранить её в «Избранное», поделиться ссылкой или перевести описание на русский язык.',
     ],
   },
   cleveland: {
@@ -109,20 +109,22 @@ export default class InfoModal {
     });
   }
 
-  open(key) {
-    const data = INFO_CONTENT[key];
-    if (!data) return;
+  renderSection(data, container, { withHeading = false } = {}) {
+    if (withHeading) {
+      const heading = document.createElement('h3');
+      heading.className = 'info-modal__section-title';
 
-    const firstEl = document.createElement('span');
-    firstEl.className = 'info-modal__title-first';
-    firstEl.textContent = data.titleFirst;
+      const firstEl = document.createElement('span');
+      firstEl.className = 'info-modal__title-first';
+      firstEl.textContent = data.titleFirst;
 
-    const secondEl = document.createElement('span');
-    secondEl.className = 'info-modal__title-second';
-    secondEl.textContent = data.titleSecond;
+      const secondEl = document.createElement('span');
+      secondEl.className = 'info-modal__title-second';
+      secondEl.textContent = data.titleSecond;
 
-    this.titleEl.replaceChildren(firstEl, document.createTextNode(' '), secondEl);
-    this.bodyEl.innerHTML = '';
+      heading.append(firstEl, document.createTextNode(' '), secondEl);
+      container.append(heading);
+    }
 
     if (data.facts?.length) {
       const factsList = document.createElement('dl');
@@ -141,7 +143,7 @@ export default class InfoModal {
         factsList.append(item);
       });
 
-      this.bodyEl.append(factsList);
+      container.append(factsList);
     }
 
     const prose = document.createElement('div');
@@ -154,11 +156,7 @@ export default class InfoModal {
       prose.append(p);
     });
 
-    this.bodyEl.append(prose);
-
-    if (key === 'project') {
-      this.renderInstallBlock();
-    }
+    container.append(prose);
 
     if (data.link) {
       const a = document.createElement('a');
@@ -167,9 +165,49 @@ export default class InfoModal {
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       a.textContent = data.link.text;
-      this.bodyEl.append(a);
+      container.append(a);
+    }
+  }
+
+  open(key) {
+    this.bodyEl.innerHTML = '';
+
+    if (key === 'project') {
+      const data = INFO_CONTENT.project;
+      const firstEl = document.createElement('span');
+      firstEl.className = 'info-modal__title-first';
+      firstEl.textContent = data.titleFirst;
+
+      const secondEl = document.createElement('span');
+      secondEl.className = 'info-modal__title-second';
+      secondEl.textContent = data.titleSecond;
+
+      this.titleEl.replaceChildren(firstEl, document.createTextNode(' '), secondEl);
+      this.renderSection(data, this.bodyEl);
+      this.renderInstallBlock();
+    } else {
+      const firstEl = document.createElement('span');
+      firstEl.className = 'info-modal__title-first';
+      firstEl.textContent = 'Музеи';
+
+      const secondEl = document.createElement('span');
+      secondEl.className = 'info-modal__title-second';
+      secondEl.textContent = 'галереи';
+
+      this.titleEl.replaceChildren(firstEl, document.createTextNode(' '), secondEl);
+
+      ['met', 'cleveland', 'smk'].forEach((museumKey) => {
+        const data = INFO_CONTENT[museumKey];
+        if (!data) return;
+
+        const section = document.createElement('section');
+        section.className = 'info-modal__section';
+        this.renderSection(data, section, { withHeading: true });
+        this.bodyEl.append(section);
+      });
     }
 
+    this.bodyEl.scrollTop = 0;
     this.dialog.showModal();
   }
 
