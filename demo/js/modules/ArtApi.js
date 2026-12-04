@@ -411,7 +411,7 @@ export default class ArtApi {
     const queryParam = artistOnly ? 'artists' : 'q';
 
     if (query) {
-      const probeParams = new URLSearchParams({ has_image: '1', type: 'Painting', limit: '1' });
+      const probeParams = new URLSearchParams({ has_image: '1', type: 'Painting', cc0: '1', limit: '1' });
       probeParams.set(queryParam, query);
       if (category.param) probeParams.set('department', category.param);
       const probeRes = await fetch(`${ArtApi.CLEVELAND_BASE}?${probeParams}`);
@@ -430,6 +430,7 @@ export default class ArtApi {
     const params = new URLSearchParams({
       has_image: '1',
       type: 'Painting',
+      cc0: '1',
       skip: String(skip),
       limit: '10',
     });

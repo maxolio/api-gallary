@@ -749,7 +749,7 @@ export default class Gallery {
 
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Тихий музей', text, url });
+        await navigator.share({ title: 'Музей в кармане', text, url });
         return;
       } catch (error) {
         if (error.name === 'AbortError') return;

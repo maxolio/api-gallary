@@ -71,12 +71,12 @@
 }
 
 .artwork__status-museum {
-  color: var(--logo-first);
-  font-weight: 500;
+  color: var(--logo-second);
+  font-weight: 600;
 }
 
 .artwork__status-section {
-  color: var(--logo-second);
+  color: var(--logo-first);
   font-weight: 500;
 }
 
