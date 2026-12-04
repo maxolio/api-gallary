@@ -123,6 +123,7 @@ export default class Gallery {
       cleveland: 'США',
       smk: 'Дания',
       rijks: 'Нидерланды',
+      japan: 'Япония',
     };
 
     this.museumSelect = new CustomSelect(this.elements.museumSelect, {

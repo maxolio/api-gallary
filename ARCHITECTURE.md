@@ -12,6 +12,7 @@
   - `cleveland.js` — Cleveland Museum of Art (`cc0=1`).
   - `smk.js` — Statens Museum for Kunst, Дания (`[public_domain:true]`).
   - `rijks.js` — Rijksmuseum, Амстердам (`data.rijksmuseum.nl` Search API + `edm-framed` JSON-LD + IIIF `iiif.micr.io`, строго Public Domain / `CC0`).
+  - `japan.js` — Japan Search, Япония (`jpsearch.go.jp/api/item/search/jps-cross`, источники `apmoa_mapps` и IIIF `ukansai`, строго Public Domain Mark 1.0 / `CC0`).
 - `modules/SearchCatalog.js` — собирает `SEARCH_CATALOG` напрямую из модулей музеев.
 - `modules/TranslatorApi.js` — переводчик (Google Translate `client=gtx`, фолбэк на MyMemory) + кэш в `localStorage`.
 - `modules/ArtworkModal.js` — нативная `<dialog>`-модалка с зумом (`+`/`−`, колесо, pinch-to-zoom), перетаскиванием, скачиванием (`CC0`) и адаптивным фоном (`--modal-backdrop` через offscreen `<canvas>`).
@@ -21,7 +22,7 @@
 - `modules/ThemeSwitcher.js` — переключение 4 тем (`light`, `parchment`, `dark`, `espresso`).
 
 ## 2. Ключевая логика и инварианты
-- **Лицензии (`CC0` only):** все 4 музея отдают только Public Domain (`CC0`) — безопасно для публикации в Google Play / RuStore.
+- **Лицензии (`CC0` only):** все 5 музеев отдают только Public Domain (`CC0` / `PDM`) — безопасно для публикации в Google Play / RuStore.
 - **Защита от гонки запросов:** `Gallery.loadRequestId` инкрементируется при каждом новом запросе/переходе «Назад»/открытии из избранного; устаревшие ответы отбрасываются.
 - **Режимы показа (`random` / `sequential`) и `excludeIds`:**
   - В `random` уже показанные ID передаются в `excludeIds`, чтобы не повторяться.
@@ -39,6 +40,8 @@
 - **Service Worker (`sw.js`):** кэширует только локальную статику, внешние домены (API музеев, переводчик) пропускаются напрямую в сеть.
 
 ## 3. Реестр важных фиксов
+- **2026-12-04 — Подключение Japan Search (`japan.js`, `ArtApi.js`, `SearchCatalog.js`, `Gallery.js`, `InfoModal.js`):**
+  - *Добавлено:* 5-й музей `Japan Search` (Япония) через открытый API `jpsearch.go.jp` без ключа (`Access-Control-Allow-Origin: *`). Подключены источники `apmoa_mapps` (Музей искусств Айти, 716 картин) и `ukansai` (IIIF-архив Университета Кансай, 634 картины с апскейлом `/full/1200,/` и `/full/full/`). Источник `tokyomuseumcolection` исключён из-за `403` на картинках.
 - **2026-12-04 — Улучшение рандомайзера (`utils.js`, все 4 музея):**
   - *Причина:* `.sort(() => Math.random() - 0.5)` даёт смещённое перемешивание, а сырой `Math.random()` по `offset` повторял страницы и показывал одного художника подряд.
   - *Фикс:* добавлены честный **Fisher-Yates** (`shuffleArray`), «колода страниц» без повторов (`nextRandomOffset`, FIFO 10 колод) и анти-повтор того же художника подряд в `takeFromBuffer` (лайт-версия Spotify Shuffle).

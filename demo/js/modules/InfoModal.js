@@ -4,7 +4,7 @@ const INFO_CONTENT = {
     titleSecond: '«Музей в кармане»',
     facts: [
       { label: 'Формат', value: 'Карманная цифровая галерея' },
-      { label: 'Собрание', value: '3 музея мира, более 17 000 картин' },
+      { label: 'Собрание', value: '5 музеев мира, более 29 000 картин' },
       { label: 'Лицензия', value: 'Открытые архивы (Open Access, CC0)' },
       { label: 'Возможности', value: 'Поиск, избранное, зум и перевод (RU)' },
     ],
@@ -88,6 +88,25 @@ const INFO_CONTENT = {
     link: {
       text: 'Официальный сайт Rijksmuseum ↗',
       url: 'https://www.rijksmuseum.nl/en',
+    },
+  },
+  japan: {
+    titleFirst: 'Japan Search',
+    titleSecond: '(Япония)',
+    facts: [
+      { label: 'Регион', value: 'Япония (Национальный цифровой архив)' },
+      { label: 'Источники', value: 'Музей искусств Айти и Архив Кансай' },
+      { label: 'Лицензия', value: 'Public Domain Mark 1.0 (CC0)' },
+      { label: 'Живопись в архиве', value: '1 350 картин, свитков и гравюр' },
+    ],
+    paragraphs: [
+      'Japan Search — национальная цифровая платформа Японии под управлением Парламентской библиотеки, объединяющая коллекции музеев, университетов и архивов страны.',
+      'В галерею подключены открытые собрания с лицензией Public Domain: Музей искусств префектуры Айти и цифровой IIIF-архив Университета Кансай.',
+      'Коллекция охватывает японскую живопись нихонга, традиционные свитки, ширмы и работы эпох Эдо, Мэйдзи, Тайсё и Сёва.',
+    ],
+    link: {
+      text: 'Официальный сайт Japan Search ↗',
+      url: 'https://jpsearch.go.jp/',
     },
   },
 };
@@ -215,7 +234,7 @@ export default class InfoModal {
 
       this.titleEl.replaceChildren(firstEl, document.createTextNode(' '), secondEl);
 
-      ['met', 'cleveland', 'smk', 'rijks'].forEach((museumKey) => {
+      ['met', 'cleveland', 'smk', 'rijks', 'japan'].forEach((museumKey) => {
         const data = INFO_CONTENT[museumKey];
         if (!data) return;
 
