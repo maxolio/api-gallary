@@ -16,6 +16,7 @@ export default class Gallery {
     filtersReset: '[data-js="filters-reset"]',
     searchToggle: '[data-js="search-toggle"]',
     searchModal: '[data-js="search-modal"]',
+    searchTitle: '[data-js="search-title"]',
     searchClose: '[data-js="search-close"]',
     searchForm: '[data-js="search-form"]',
     searchInput: '[data-js="search-input"]',
@@ -77,6 +78,7 @@ export default class Gallery {
       filtersReset: document.querySelector(this.selectors.filtersReset),
       searchToggle: document.querySelector(this.selectors.searchToggle),
       searchModal: document.querySelector(this.selectors.searchModal),
+      searchTitle: document.querySelector(this.selectors.searchTitle),
       searchClose: document.querySelector(this.selectors.searchClose),
       searchForm: document.querySelector(this.selectors.searchForm),
       searchInput: document.querySelector(this.selectors.searchInput),
@@ -235,6 +237,13 @@ export default class Gallery {
   }
 
   renderSearchCatalog(museum) {
+    const museumName = ArtApi.MUSEUMS[museum] || '';
+    if (this.elements.searchTitle) {
+      this.elements.searchTitle.textContent = museumName
+        ? `Поиск · ${museumName}`
+        : 'Поиск и каталог';
+    }
+
     const groups = SEARCH_CATALOG[museum] || [];
     const fragment = document.createDocumentFragment();
 
@@ -257,7 +266,7 @@ export default class Gallery {
           mentionsBtn.className = 'search-modal__tag';
           mentionsBtn.type = 'button';
           mentionsBtn.dataset.query = query;
-          mentionsBtn.textContent = `${label} / Влияние`;
+          mentionsBtn.textContent = `${label} / Упоминания`;
 
           if (onlyMentions) {
             tagsWrap.appendChild(mentionsBtn);

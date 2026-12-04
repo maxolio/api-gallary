@@ -37,11 +37,12 @@
 .header__tools {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   flex-shrink: 0;
 }
 
 .header__search-btn,
+.header__theme-btn,
 .header__favorites-btn {
   position: relative;
   width: 34px;
@@ -78,6 +79,7 @@
   color: var(--accent-text);
 }
 
+.header__theme-btn:hover,
 .header__favorites-btn:hover {
   background-color: var(--btn-hover);
   color: var(--text);

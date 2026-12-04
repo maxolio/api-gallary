@@ -3,7 +3,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 14px 10px;
-  margin-block: clamp(30px, 4vw, 44px);
+  margin-block: clamp(60px, 6vw, 80px);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -96,7 +96,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 6px;
+  margin-top: 21px;
 }
 
 .artwork__favorite-btn {
@@ -131,7 +131,6 @@
   cursor: not-allowed;
 }
 
-.artwork__share-btn,
 .artwork__favorite-btn {
   width: 44px;
   height: 44px;
@@ -142,10 +141,14 @@
   justify-content: center;
 }
 
+.artwork__share-btn,
 .artwork__translate-btn {
+  height: 44px;
+  min-height: 44px;
   font-size: 0.875rem;
   font-weight: 500;
-  padding: 6px 14px;
+  padding: 0 14px;
+  gap: 7px;
 }
 
 .artwork__share-btn.is-copied,

@@ -37,24 +37,6 @@
   box-shadow: 0 4px 12px rgba(31, 31, 29, 0.06);
 }
 
-.footer__theme-btn {
-  width: 38px;
-  height: 38px;
-  min-height: 38px;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--text-muted);
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
-}
-
-.footer__theme-btn:hover {
-  color: var(--text);
-  border-color: var(--text-muted);
-  transform: translateY(-1px);
-}
-
 .footer__icon {
   color: currentColor;
   opacity: 0.8;

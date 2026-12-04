@@ -3,7 +3,7 @@
   justify-content: center;
   align-items: center;
   gap: 12px;
-  margin-top: clamp(30px, 4vw, 44px);
+  margin-top: clamp(16px, 2.4vw, 24px);
 }
 
 .controls .btn:not(.artwork__favorite-btn) {

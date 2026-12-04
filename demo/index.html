@@ -24,27 +24,33 @@
         <span class="header__logo-first">Тихий</span>
         <span class="header__logo-second">музей</span>
       </h1>
-      <button class="header__favorites-btn"
-              type="button"
-              data-js="favorites-toggle"
-              aria-label="Избранное"
-              aria-expanded="false"
-              title="Избранные картины">
-        <svg width="15"
-             height="15"
-             viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="1.9"
-             stroke-linecap="round"
-             stroke-linejoin="round"
-             aria-hidden="true">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-        </svg>
-        <span class="header__favorites-count"
-              data-js="favorites-count"
-              hidden>0</span>
-      </button>
+      <div class="header__tools">
+        <button class="header__theme-btn"
+                type="button"
+                data-js="theme-toggle"
+                aria-label="Сменить тему оформления"></button>
+        <button class="header__favorites-btn"
+                type="button"
+                data-js="favorites-toggle"
+                aria-label="Избранное"
+                aria-expanded="false"
+                title="Избранные картины">
+          <svg width="15"
+               height="15"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.9"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span class="header__favorites-count"
+                data-js="favorites-count"
+                hidden>0</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -57,10 +63,12 @@
       >
     </figure>
 
-    <div class="artwork__status-bar">
-      <p class="artwork__status"
-         data-js="artwork-status"
-         aria-live="polite">—</p>
+    <section class="artwork__toolbar"
+             aria-label="Фильтры и поиск">
+      <div class="artwork__status-bar">
+        <p class="artwork__status"
+           data-js="artwork-status"
+           aria-live="polite">—</p>
 
       <button class="artwork__mode-btn"
               type="button"
@@ -164,6 +172,7 @@
         <span>Поиск</span>
       </button>
     </div>
+    </section>
 
     <nav class="controls"
          aria-label="Навигация по картинам">
@@ -230,13 +239,16 @@
         </svg>
       </a>
       <div class="artwork__actions">
+        <button class="btn artwork__translate-btn"
+                type="button"
+                data-js="translate-btn">Перевести / RU</button>
         <button class="btn artwork__share-btn"
                 type="button"
                 data-js="share-btn"
                 aria-label="Поделиться"
                 title="Поделиться">
-          <svg width="17"
-               height="17"
+          <svg width="16"
+               height="16"
                viewBox="0 0 24 24"
                fill="none"
                stroke="currentColor"
@@ -250,10 +262,8 @@
             <path d="M8.59 13.51l6.83 3.98"/>
             <path d="M15.41 6.51l-6.82 3.98"/>
           </svg>
+          <span>Поделиться</span>
         </button>
-        <button class="btn artwork__translate-btn"
-                type="button"
-                data-js="translate-btn">Перевести / RU</button>
       </div>
     </section>
   </main>
@@ -278,10 +288,6 @@
       </svg>
       <span>О проекте</span>
     </button>
-    <button class="btn footer__theme-btn"
-            type="button"
-            data-js="theme-toggle"
-            aria-label="Сменить тему оформления"></button>
     <button class="btn footer__btn footer__btn--museum"
             type="button"
             data-js="about-museum-btn">
@@ -376,7 +382,8 @@
         aria-label="Поиск и каталог">
   <div class="search-modal__card">
     <header class="search-modal__header">
-      <h2 class="search-modal__title">Поиск и каталог</h2>
+      <h2 class="search-modal__title"
+          data-js="search-title">Поиск и каталог</h2>
       <div class="search-modal__actions">
         <button class="search-modal__tag search-modal__tag--reset"
                 type="button"
