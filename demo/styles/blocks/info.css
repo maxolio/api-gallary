@@ -4,9 +4,24 @@
   border-radius: var(--radius);
   padding: 14px 10px;
   margin-block: clamp(60px, 6vw, 80px);
+  height: clamp(420px, 62vh, 560px);
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.artwork__info-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.artwork__info-content::-webkit-scrollbar {
+  display: none;
 }
 
 .artwork__badge {
@@ -95,8 +110,9 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
+  flex-shrink: 0;
   gap: 10px;
-  margin-top: 21px;
+  padding-top: 11px;
 }
 
 .artwork__favorite-btn {
