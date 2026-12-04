@@ -31,6 +31,7 @@ export default class Gallery {
     favoriteBtn: '[data-js="favorite-btn"]',
     translateBtn: '[data-js="translate-btn"]',
     image: '[data-js="artwork-image"]',
+    museum: '[data-js="artwork-museum"]',
     status: '[data-js="artwork-status"]',
     modeToggle: '[data-js="mode-toggle"]',
     badge: '[data-js="artwork-badge"]',
@@ -98,6 +99,7 @@ export default class Gallery {
       favoriteBtn: document.querySelector(this.selectors.favoriteBtn),
       translateBtn: document.querySelector(this.selectors.translateBtn),
       image: document.querySelector(this.selectors.image),
+      museum: document.querySelector(this.selectors.museum),
       status: document.querySelector(this.selectors.status),
       modeToggle: document.querySelector(this.selectors.modeToggle),
       badge: document.querySelector(this.selectors.badge),
@@ -118,7 +120,7 @@ export default class Gallery {
 
     this.themeSwitcher = new ThemeSwitcher(this.elements.themeToggle);
 
-    const museumCountries = {
+    this.museumCountries = {
       met: 'США',
       cleveland: 'США',
       smk: 'Дания',
@@ -130,13 +132,15 @@ export default class Gallery {
       options: Object.entries(ArtApi.MUSEUMS).map(([id, label]) => ({
         id,
         label,
-        meta: museumCountries[id] || '',
+        meta: this.museumCountries[id] || '',
       })),
       value: this.state.museum,
+      label: 'Музей',
       onChange: (museum) => this.changeMuseum(museum),
     });
 
     this.categorySelect = new CustomSelect(this.elements.categorySelect, {
+      label: 'Категория',
       onChange: (category) => this.changeCategory(category),
     });
 
@@ -203,7 +207,6 @@ export default class Gallery {
 
   updateResetButton() {
     const isModified =
-      this.state.museum !== 'met' ||
       this.state.category !== 'all' ||
       this.state.mode !== 'random' ||
       Boolean(this.state.query);
@@ -211,7 +214,6 @@ export default class Gallery {
   }
 
   resetAllFilters() {
-    this.state.museum = 'met';
     this.state.category = 'all';
     this.state.mode = 'random';
     this.state.query = '';
@@ -220,16 +222,9 @@ export default class Gallery {
     this.state.nextIndex = 0;
     this.state.currentIndex = this.state.history.length - 1;
 
-    try {
-      localStorage.removeItem(Gallery.STATE_STORAGE_KEY);
-    } catch {
-      // Игнорируем ограничения приватного режима
-    }
-
-    this.museumSelect.setValue('met');
-    this.renderCategoryOptions('met');
-    this.renderSearchCatalog('met');
+    this.categorySelect.setValue('all');
     this.updateActiveSearchTag('', false);
+    this.saveState();
     this.syncSavedUiState();
     this.loadNextArtwork();
   }
@@ -480,6 +475,26 @@ export default class Gallery {
     if (!artwork) return;
     const isSequential = this.state.mode === 'sequential';
     const museumName = ArtApi.MUSEUMS[artwork.museum] || '';
+    const museumCountry = this.museumCountries[artwork.museum] || '';
+
+    if (this.elements.museum) {
+      const museumFragment = document.createDocumentFragment();
+      if (museumName) {
+        museumFragment.appendChild(document.createTextNode('Музей · '));
+        const nameEl = document.createElement('span');
+        nameEl.className = 'artwork__museum-name';
+        nameEl.textContent = museumName;
+        museumFragment.appendChild(nameEl);
+      }
+      if (museumCountry) {
+        if (museumName) {
+          museumFragment.appendChild(document.createTextNode(' · '));
+        }
+        museumFragment.appendChild(document.createTextNode(museumCountry));
+      }
+      this.elements.museum.replaceChildren(museumFragment);
+    }
+
     const counter = artwork.position && artwork.total
       ? `${artwork.position} / ${artwork.total}`
       : '';
@@ -489,12 +504,6 @@ export default class Gallery {
       : artwork.categoryLabel;
 
     const parts = [];
-    if (museumName) {
-      const museumEl = document.createElement('span');
-      museumEl.className = 'artwork__status-museum';
-      museumEl.textContent = museumName;
-      parts.push(museumEl);
-    }
     if (sectionLabel) {
       const sectionEl = document.createElement('span');
       sectionEl.className = 'artwork__status-section';

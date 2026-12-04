@@ -81,6 +81,10 @@
   </header>
 
   <main class="artwork">
+    <p class="artwork__museum"
+       data-js="artwork-museum"
+       aria-live="polite">—</p>
+
     <figure class="artwork__frame">
       <img class="artwork__image"
            data-js="artwork-image"
@@ -92,6 +96,26 @@
     <section class="artwork__toolbar"
              aria-label="Фильтры и поиск">
       <div class="artwork__status-bar">
+        <button class="artwork__reset-btn"
+                type="button"
+                data-js="filters-reset"
+                aria-label="Сбросить категорию и поиск"
+                title="Сбросить категорию и поиск"
+                disabled>
+          <svg width="15"
+               height="15"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.9"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+
         <p class="artwork__status"
            data-js="artwork-status"
            aria-live="polite">—</p>
@@ -137,26 +161,6 @@
     </div>
 
     <div class="artwork__quick-actions">
-      <button class="artwork__reset-btn"
-              type="button"
-              data-js="filters-reset"
-              aria-label="Сбросить фильтры и поиск"
-              title="Сбросить фильтры и поиск"
-              disabled>
-        <svg width="15"
-             height="15"
-             viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="1.9"
-             stroke-linecap="round"
-             stroke-linejoin="round"
-             aria-hidden="true">
-          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-          <path d="M3 3v5h5"/>
-        </svg>
-      </button>
-
       <div class="artwork__filters">
         <div class="select select--museum"
              data-js="museum-select">
