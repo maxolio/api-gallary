@@ -6,7 +6,8 @@
 .select__trigger {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 6px;
   max-width: 100%;
   font: inherit;
   font-family: var(--font-ui);
@@ -29,12 +30,20 @@
 
 .select--museum .select__trigger,
 .select--museum .select__trigger:hover {
-  color: var(--logo-first);
+  color: var(--logo-second);
+}
+
+.select--museum .select__trigger {
+  width: 96px;
 }
 
 .select--category .select__trigger,
 .select--category .select__trigger:hover {
-  color: var(--logo-second);
+  color: var(--logo-first);
+}
+
+.select--category .select__trigger {
+  width: 108px;
 }
 
 .select__trigger:focus-visible {
@@ -44,7 +53,6 @@
 
 .select__value {
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -64,8 +72,9 @@
 
 .select__list {
   position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 20;
   min-width: 100%;
   width: max-content;

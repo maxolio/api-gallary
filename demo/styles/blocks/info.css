@@ -161,10 +161,23 @@
 .artwork__translate-btn {
   height: 44px;
   min-height: 44px;
+  min-width: 132px;
   font-size: 0.875rem;
   font-weight: 500;
   padding: 0 14px;
   gap: 7px;
+}
+
+.artwork__share-btn,
+.artwork__translate-btn {
+  color: var(--accent-text);
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.artwork__share-btn:hover:not(:disabled),
+.artwork__translate-btn:hover:not(:disabled) {
+  background-color: var(--accent-hover);
 }
 
 .artwork__share-btn.is-copied,
@@ -181,14 +194,4 @@
 
 .artwork__favorite-btn.is-active .artwork__favorite-icon {
   fill: currentColor;
-}
-
-.artwork__translate-btn {
-  color: var(--accent-text);
-  background-color: var(--accent);
-  border-color: var(--accent);
-}
-
-.artwork__translate-btn:hover:not(:disabled) {
-  background-color: var(--accent-hover);
 }

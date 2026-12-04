@@ -77,9 +77,7 @@ export default class CustomSelect {
     this.value = selected.id;
     this.valueEl.textContent = this.fixedLabel
       ? this.fixedLabel
-      : selected.meta
-        ? `${selected.label} · ${selected.meta}`
-        : selected.label;
+      : selected.label;
 
     this.list.querySelectorAll('.select__option').forEach((optionEl) => {
       const isSelected = optionEl.dataset.value === this.value;

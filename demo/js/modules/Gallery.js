@@ -123,12 +123,10 @@ export default class Gallery {
         meta: museumCountries[id] || '',
       })),
       value: this.state.museum,
-      label: 'Музей',
       onChange: (museum) => this.changeMuseum(museum),
     });
 
     this.categorySelect = new CustomSelect(this.elements.categorySelect, {
-      label: 'Раздел',
       onChange: (category) => this.changeCategory(category),
     });
 
@@ -467,7 +465,7 @@ export default class Gallery {
     const isSequential = this.state.mode === 'sequential';
     const museumName = ArtApi.MUSEUMS[artwork.museum] || '';
     const counter = artwork.position && artwork.total
-      ? `${artwork.position.toLocaleString('ru-RU')} / ${artwork.total.toLocaleString('ru-RU')}`
+      ? `${artwork.position} / ${artwork.total}`
       : '';
 
     const sectionLabel = artwork.queryLabel
@@ -588,8 +586,8 @@ export default class Gallery {
     this.elements.link.hidden = !artwork.url;
 
     this.elements.translateBtn.textContent = isTranslated
-      ? 'Оригинал / EN'
-      : 'Перевести / RU';
+      ? 'Перевод / EN'
+      : 'Перевод / RU';
     this.elements.translateBtn.disabled = false;
     this.elements.shareBtn.disabled = false;
     this.elements.favoriteBtn.disabled = false;

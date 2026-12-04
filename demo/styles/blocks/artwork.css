@@ -61,6 +61,7 @@
 .artwork__status {
   margin: 0;
   min-width: 0;
+  font-family: var(--font-ui);
   font-size: clamp(0.78rem, 3.2vw, 0.88rem);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
