@@ -14,6 +14,7 @@ const categories = [
   { id: '15', label: 'Коллекция Лемана', count: 236, param: '15' },
   { id: '21', label: 'Современное искусство', count: 43, param: '21' },
   { id: '14', label: 'Исламская живопись', count: 43, param: '14' },
+  { id: 'highlights', label: '★ Шедевры коллекции', count: 350, param: '' },
 ];
 
 const searchCatalog = [

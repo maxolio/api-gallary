@@ -71,6 +71,25 @@ const INFO_CONTENT = {
       url: 'https://www.smk.dk/en/',
     },
   },
+  rijks: {
+    titleFirst: 'Rijksmuseum',
+    titleSecond: '(Амстердам)',
+    facts: [
+      { label: 'Город', value: 'Амстердам, Нидерланды' },
+      { label: 'Основан', value: '1800 год (здание Питера Кёйперса — 1885)' },
+      { label: 'Собрание', value: 'Около 1 000 000 объектов (8 000 в экспозиции)' },
+      { label: 'Живопись в архиве', value: '4 929 картин + рисунки и гравюры в Open Access (CC0)' },
+    ],
+    paragraphs: [
+      'Главный национальный музей Нидерландов и сокровищница Золотого века голландской живописи. В его стенах собраны мировые шедевры XVII века.',
+      'Rijksmuseum — пионер открытых музейных данных: коллекция доступна в сверхвысоком разрешении IIIF под лицензией Public Domain (CC0).',
+      'Жемчужины собрания — «Ночной дозор» Рембрандта, «Молочница» и «Женщина в голубом» Яна Вермеера, портреты Франса Халса, жанровые сцены Яна Стена и ранние работы Винсента Ван Гога.',
+    ],
+    link: {
+      text: 'Официальный сайт Rijksmuseum ↗',
+      url: 'https://www.rijksmuseum.nl/en',
+    },
+  },
 };
 
 export default class InfoModal {
@@ -196,7 +215,7 @@ export default class InfoModal {
 
       this.titleEl.replaceChildren(firstEl, document.createTextNode(' '), secondEl);
 
-      ['met', 'cleveland', 'smk'].forEach((museumKey) => {
+      ['met', 'cleveland', 'smk', 'rijks'].forEach((museumKey) => {
         const data = INFO_CONTENT[museumKey];
         if (!data) return;
 

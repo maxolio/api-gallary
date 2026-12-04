@@ -17,6 +17,7 @@ const categories = [
   { id: 'french', label: 'Французская живопись', count: 192, param: '[creator_nationality:french]' },
   { id: 'swedish', label: 'Шведская живопись', count: 105, param: '[creator_nationality:swedish]' },
   { id: 'norwegian', label: 'Норвежская живопись', count: 87, param: '[creator_nationality:norwegian]' },
+  { id: 'highlights', label: '★ Шедевры коллекции', count: 383, param: '[on_display:true]' },
 ];
 
 const searchCatalog = [

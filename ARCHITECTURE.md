@@ -11,6 +11,7 @@
   - `met.js` — The Met (`v1.1/search`, строго `openAccess=true`).
   - `cleveland.js` — Cleveland Museum of Art (`cc0=1`).
   - `smk.js` — Statens Museum for Kunst, Дания (`[public_domain:true]`).
+  - `rijks.js` — Rijksmuseum, Амстердам (`data.rijksmuseum.nl` Search API + `edm-framed` JSON-LD + IIIF `iiif.micr.io`, строго Public Domain / `CC0`).
 - `modules/SearchCatalog.js` — собирает `SEARCH_CATALOG` напрямую из модулей музеев.
 - `modules/TranslatorApi.js` — переводчик (Google Translate `client=gtx`, фолбэк на MyMemory) + кэш в `localStorage`.
 - `modules/ArtworkModal.js` — нативная `<dialog>`-модалка с зумом (`+`/`−`, колесо, pinch-to-zoom), перетаскиванием, скачиванием (`CC0`) и адаптивным фоном (`--modal-backdrop` через offscreen `<canvas>`).
@@ -20,7 +21,7 @@
 - `modules/ThemeSwitcher.js` — переключение 4 тем (`light`, `parchment`, `dark`, `espresso`).
 
 ## 2. Ключевая логика и инварианты
-- **Лицензии (`CC0` only):** все 3 музея отдают только Public Domain (`CC0`) — безопасно для публикации в Google Play / RuStore.
+- **Лицензии (`CC0` only):** все 4 музея отдают только Public Domain (`CC0`) — безопасно для публикации в Google Play / RuStore.
 - **Защита от гонки запросов:** `Gallery.loadRequestId` инкрементируется при каждом новом запросе/переходе «Назад»/открытии из избранного; устаревшие ответы отбрасываются.
 - **Режимы показа (`random` / `sequential`) и `excludeIds`:**
   - В `random` уже показанные ID передаются в `excludeIds`, чтобы не повторяться.
@@ -38,6 +39,9 @@
 - **Service Worker (`sw.js`):** кэширует только локальную статику, внешние домены (API музеев, переводчик) пропускаются напрямую в сеть.
 
 ## 3. Реестр важных фиксов
+- **2026-12-04 — Подключение Rijksmuseum и сброс поиска по категории (`rijks.js`, `Gallery.js`):**
+  - *Добавлено:* 4-й музей `Rijksmuseum` (Амстердам) через открытый `data.rijksmuseum.nl` + `edm-framed` JSON-LD + IIIF `iiif.micr.io` (строго `Public Domain / CC0`), с выводом годов жизни художника, кураторского описания и очищенного провенанса.
+  - *Фикс:* в `Gallery.changeCategory()` добавлен автоматический сброс активного поиска (`query`, `queryLabel`, `artistOnly`, поле ввода и подсветка), чтобы при выборе категории («Пейзажи», «Портреты» и др.) старый поисковый запрос не перебивал категорию.
 - **2026-12-04 — Тупик кнопки «Вперёд» в маленьких подборках (`cleveland.js`, `smk.js`, `met.js`):**
   - *Причина:* после просмотра всех картин маленького поиска (например, «Эдгар Дега» в Cleveland — 3 шт.) `excludeIds` блокировал всю выборку, 5 попыток завершались ошибкой, и «Вперёд» переставала работать.
   - *Фикс:* добавлен фолбэк по кругу при `total <= 10 || attempts >= 2`, если `validArtworks` / `availableIds` пуст, но есть картины с изображением.

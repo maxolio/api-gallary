@@ -1,5 +1,25 @@
 # Worklog — Main
 
+## 2026-12-04 — Ребрендинг «Музей в кармане», полировка UI, «Шедевры» и модульная архитектура музеев
+- **Сделано:**
+  - Переименовали приложение в **«Музей в кармане»** (`index.html`, `manifest.webmanifest`, `Gallery.js`, `InfoModal.js`), логотип раскрашен на `Музей` + `в кармане`.
+  - Зафиксирована высота карточки описания `.artwork__info` (`clamp(420px, 62vh, 560px)`) с внутренним скроллом `.artwork__info-content` без полосы прокрутки и закреплёнными снизу кнопками `.artwork__actions`.
+  - Отполированы статус-бар и кнопки: в статусе и селектах музей выделен акцентным цветом (`--logo-second`, `font-weight: 600`), шрифт статуса переведён на `Jost` (`--font-ui`), счётчик без пробелов (`3582 / 3733`), на кнопках селектов выводятся выбранные музей/раздел с фиксированной шириной (`96px` / `108px`, без многоточия), выпадающий список открывается вверх по центру.
+  - Нижние кнопки выровнены (`min-width: 132px`), «Поделиться» получила акцентный цвет во всех темах, перевод переименован в `Перевод / RU` ↔ `Перевод / EN`.
+  - Окно **«О музеях»** («Музеи галереи») стало единым для всех трёх музеев подряд без скроллбара; обновлён текст и двухцветная карточка фактов в «О проекте».
+  - В Cleveland API явно закреплён `cc0=1` (все 3 музея теперь строго `CC0`), добавлен фильтр **«★ Шедевры коллекции»** в поиск всех 3 музеев (`isHighlight=true` / `highlight=1` / `[on_display:true]`), добавлены понятные сообщения об ошибке при сбое сервера музея.
+  - Проведён рефакторинг: логика каждого музея вынесена в независимые ES6-модули `demo/js/modules/museums/{utils,met,cleveland,smk}.js`; `ArtApi.js` стал тонким роутером (~50 строк). Запушено в `main` (`3028a34`..`4f34ca3`).
+- **Файлы:** `demo/index.html`, `demo/manifest.webmanifest`, `demo/styles/blocks/{artwork,info,select,info-modal}.css`, `demo/js/modules/{ArtApi,SearchCatalog,CustomSelect,Gallery,InfoModal}.js`, `demo/js/modules/museums/**`.
+- **Дальше:** упаковка в Android-приложение (PWA → TWA для RuStore / Google Play, модель Freemium + Робокасса), добавление новых музеев (Rijksmuseum / National Gallery of Art) или практика в `my/`.
+
+## 2026-12-04 — Фикс The Met (`openAccess=true`), аудит поиска и полировка UI
+- **Сделано:**
+  - В `ArtApi.js` добавлен `openAccess=true` для The Met (`v1.1/search`), обновлены счётчики `CATEGORIES.met` (исчезли пустые картинки и rate-limit в «Современном искусстве»).
+  - Проведён полный аудит всех разделов и тегов поиска по 3 музеям: удалены 6 пустых тегов SMK, добавлены 4 топ-мастера SMK и открыты оригиналы Рубенса/Матисса; в шапке поиска выводится текущий музей, «Влияние» переименовано в «Упоминания».
+  - Обновлён UI: кнопка темы перенесена в шапку (`gap: 20px`), статус-бар и фильтры объединены в рамку `.artwork__toolbar`, выровнены отступы вокруг `.controls` и `.artwork__info`, кнопка «Поделиться» с текстом справа (`44px`), перевод слева. Запушено в `main` (`987c683`, `9ffaf2d`).
+- **Файлы:** `demo/index.html`, `demo/js/modules/ArtApi.js`, `demo/js/modules/Gallery.js`, `demo/js/modules/SearchCatalog.js`, `demo/styles/blocks/header.css`, `demo/styles/blocks/footer.css`, `demo/styles/blocks/artwork.css`, `demo/styles/blocks/controls.css`, `demo/styles/blocks/info.css`.
+- **Дальше:** кнопка «Поблагодарить» в «О проекте», подготовка PWA → Google Play (TWA) или учебная практика в `my/`.
+
 ## 2026-12-04 — Избранное, адаптивный фон модалки, 4 темы, Jost, Google Translate и музей SMK
 - **Сделано:**
   - Реализовано «Избранное» (`FavoritesStore.js` + `localStorage`): кнопка в карточке, кнопка со счётчиком в шапке (слева от поиска), `<dialog>`-каталог с сеткой 2 колонки на мобильных, мгновенным открытием и синхронизацией перевода.
@@ -56,3 +76,12 @@
 - **Сделано:** создан паспорт проекта `AGENTS.md` с описанием стека, API, фич и правил мульти-чатной работы через логи (`main`, `api`, `ui`, `modal`).
 - **Файлы:** `AGENTS.md`, `logs/main.md`.
 - **Дальше:** определиться с дизайном (раскладка на старте и тема) и утвердить структуру файлов проекта для MVP.
+
+## 2026-12-04 — Подключение Rijksmuseum и аудит всех 4 музеев
+- Подключён 4-й музей **Rijksmuseum (Амстердам)** (`demo/js/modules/museums/rijks.js`, `ArtApi.js`, `SearchCatalog.js`, `Gallery.js`, `InfoModal.js`):
+  - Работает без API-ключа через `data.rijksmuseum.nl` + профиль `edm-framed` (1 запрос на картину) + IIIF `iiif.micr.io` (`1200px` для ленты, `max` для скачивания).
+  - Строго Public Domain (`edmRights` → `creativecommons.org/publicdomain/mark/1.0/`).
+  - Выводятся годы жизни художника, очищенные техника и размеры, кураторское описание и провенанс.
+- В `Gallery.changeCategory()` добавлен сброс активного поиска при выборе категории.
+- Проведён аудит всех 4 адаптеров (`met.js`, `cleveland.js`, `smk.js`, `rijks.js`) — единый контракт (`categoryLabel`, `position`, `total`, `pageBuffer`, `prefetchImage`, `isPublicDomain`, `__highlights__`, `fetchById`) и синтаксис в порядке.
+- Обновлён `ARCHITECTURE.md`.

@@ -13,6 +13,7 @@ const categories = [
   { id: 'european', label: 'Европейская живопись', count: 310, param: 'European Painting and Sculpture' },
   { id: 'american', label: 'Американская живопись', count: 243, param: 'American Painting and Sculpture' },
   { id: 'medieval', label: 'Средневековье', count: 103, param: 'Medieval Art' },
+  { id: 'highlights', label: '★ Шедевры коллекции', count: 200, param: '' },
 ];
 
 const searchCatalog = [

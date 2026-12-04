@@ -1,12 +1,14 @@
 import met from './museums/met.js';
 import cleveland from './museums/cleveland.js';
 import smk from './museums/smk.js';
+import rijks from './museums/rijks.js';
 import { getCategoryConfig } from './museums/utils.js';
 
 const MUSEUM_MODULES = {
   met,
   cleveland,
   smk,
+  rijks,
 };
 
 export default class ArtApi {
@@ -36,14 +38,26 @@ export default class ArtApi {
     excludeIds = new Set(),
   } = {}) {
     const adapter = MUSEUM_MODULES[museum] || MUSEUM_MODULES.cleveland;
-    return adapter.fetchRandom(category, mode, index, query, artistOnly, excludeIds);
+    const isHighlightsCategory = !query && category === 'highlights';
+    const artwork = await adapter.fetchRandom(
+      category,
+      mode,
+      index,
+      isHighlightsCategory ? '__highlights__' : query,
+      artistOnly,
+      excludeIds
+    );
+    if (isHighlightsCategory && artwork) {
+      artwork.categoryLabel = '★ Шедевры коллекции';
+    }
+    return artwork;
   }
 
   /**
    * Загружает конкретную картину по её ID (для deep-link «Поделиться»).
    */
   async fetchArtworkById(museum, fullId) {
-    const rawId = String(fullId || '').replace(/^(met|cma|smk)-/, '');
+    const rawId = String(fullId || '').replace(/^(met|cma|smk|rijks)-/, '');
     if (!rawId) {
       throw new Error('Некорректный ID картины.');
     }

@@ -122,6 +122,7 @@ export default class Gallery {
       met: 'США',
       cleveland: 'США',
       smk: 'Дания',
+      rijks: 'Нидерланды',
     };
 
     this.museumSelect = new CustomSelect(this.elements.museumSelect, {
@@ -544,10 +545,16 @@ export default class Gallery {
   }
 
   changeCategory(category) {
-    if (this.state.category === category) return;
+    if (this.state.category === category && !this.state.query) return;
 
     this.state.category = category;
+    this.state.query = '';
+    this.state.queryLabel = '';
+    this.state.artistOnly = false;
     this.state.nextIndex = 0;
+    this.elements.searchInput.value = '';
+    this.elements.searchToggle.classList.remove('is-active');
+    this.elements.searchReset.hidden = true;
     this.state.currentIndex = this.state.history.length - 1;
     this.saveState();
     this.updateResetButton();
