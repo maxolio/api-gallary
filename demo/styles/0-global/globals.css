@@ -26,3 +26,9 @@ body:has(dialog[open]) {
   display: flex;
   flex-direction: column;
 }
+
+@media (max-width: 600px) {
+  .container {
+    padding: 8px;
+  }
+}

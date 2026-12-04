@@ -457,6 +457,7 @@ export default class Gallery {
     this.elements.image.hidden = false;
     this.elements.image.src = artwork.imageWeb;
     this.elements.image.alt = view.title;
+    this.elements.image.classList.remove('is-loading');
 
     this.updateStatusBar(artwork);
 
@@ -691,6 +692,30 @@ export default class Gallery {
     }
   }
 
+  preloadImage(url, timeoutMs = 2500) {
+    return new Promise((resolve) => {
+      if (!url) {
+        resolve();
+        return;
+      }
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(done, timeoutMs);
+      const img = new Image();
+      img.onload = done;
+      img.onerror = done;
+      img.src = url;
+      if (typeof img.decode === 'function') {
+        img.decode().then(done, done);
+      }
+    });
+  }
+
   showPrevArtwork() {
     if (this.state.currentIndex > 0) {
       this.loadRequestId += 1;
@@ -714,7 +739,7 @@ export default class Gallery {
     this.elements.shareBtn.disabled = true;
     this.elements.translateBtn.disabled = true;
     this.elements.favoriteBtn.disabled = true;
-    this.elements.title.textContent = 'Загружаем шедевр…';
+    this.elements.image.classList.add('is-loading');
 
     try {
       const excludeIds = new Set(this.state.history.map((item) => item.id));
@@ -730,6 +755,9 @@ export default class Gallery {
 
       if (requestId !== this.loadRequestId) return;
 
+      await this.preloadImage(artwork.imageWeb);
+      if (requestId !== this.loadRequestId) return;
+
       artwork.queryLabel = this.state.queryLabel;
       if (this.state.mode === 'sequential' && artwork.position) {
         this.state.nextIndex = artwork.position;
@@ -740,6 +768,7 @@ export default class Gallery {
     } catch (error) {
       if (requestId !== this.loadRequestId) return;
 
+      this.elements.image.classList.remove('is-loading');
       this.elements.image.hidden = true;
       this.elements.badge.hidden = true;
       this.elements.title.textContent = 'Не удалось загрузить картину';

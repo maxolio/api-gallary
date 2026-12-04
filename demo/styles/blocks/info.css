@@ -2,7 +2,7 @@
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: clamp(12px, 3vw, 28px);
+  padding: 14px 10px;
   margin-block: clamp(30px, 4vw, 44px);
   display: flex;
   flex-direction: column;
@@ -31,11 +31,13 @@
   font-size: clamp(1.5rem, 3.2vw, 2rem);
   font-weight: 600;
   line-height: 1.2;
+  color: var(--logo-first);
 }
 
 .artwork__artist {
   font-size: 1rem;
-  color: var(--text);
+  font-weight: 500;
+  color: var(--logo-second);
 }
 
 .artwork__meta {
@@ -83,9 +85,15 @@
 .artwork__filters {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.artwork__quick-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
 }
 
 .artwork__actions {

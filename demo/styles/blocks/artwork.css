@@ -12,16 +12,32 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: clamp(240px, 45vh, 420px);
+  height: clamp(280px, 52vh, 520px);
 }
 
 .artwork__image {
   display: block;
   max-width: 100%;
-  max-height: 70vh;
+  max-height: 100%;
   object-fit: contain;
   border-radius: 6px;
   cursor: zoom-in;
+  opacity: 1;
+  transition: opacity 0.22s ease;
+}
+
+.artwork__image.is-loading {
+  opacity: 0.25;
+}
+
+.artwork__image[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artwork__image {
+    transition: none;
+  }
 }
 
 .artwork__status-bar {

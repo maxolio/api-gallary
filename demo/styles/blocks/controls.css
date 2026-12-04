@@ -2,9 +2,11 @@
   display: flex;
   justify-content: center;
   gap: 12px;
+  margin-top: clamp(30px, 4vw, 44px);
 }
 
 .controls .btn {
+  min-width: 190px;
   min-height: 50px;
   padding-block: 12px;
 }
@@ -53,6 +55,7 @@
   }
 
   .controls .btn {
+    min-width: 0;
     flex: 1;
   }
 }

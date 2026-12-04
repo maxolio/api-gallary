@@ -1,6 +1,7 @@
 const INFO_CONTENT = {
   project: {
-    title: 'О проекте «Тихий музей»',
+    titleFirst: 'О проекте',
+    titleSecond: '«Тихий музей»',
     facts: [
       { label: 'Формат', value: 'Независимая цифровая галерея' },
       { label: 'Собрание', value: 'Три музея и 23 000 картин' },
@@ -14,7 +15,8 @@ const INFO_CONTENT = {
     ],
   },
   cleveland: {
-    title: 'Cleveland Museum',
+    titleFirst: 'Cleveland',
+    titleSecond: 'Museum of Art',
     facts: [
       { label: 'Город', value: 'Кливленд, Огайо, США' },
       { label: 'Основан', value: '1913 год (открыт в 1916-м)' },
@@ -32,7 +34,8 @@ const INFO_CONTENT = {
     },
   },
   met: {
-    title: 'The Metropolitan Museum of Art (The Met)',
+    titleFirst: 'The Metropolitan Museum of Art',
+    titleSecond: '(The Met)',
     facts: [
       { label: 'Город', value: 'Нью-Йорк, Пятая авеню' },
       { label: 'Основан', value: '1870 год' },
@@ -50,7 +53,8 @@ const INFO_CONTENT = {
     },
   },
   smk: {
-    title: 'Statens Museum for Kunst (SMK)',
+    titleFirst: 'Statens Museum for Kunst',
+    titleSecond: '(SMK)',
     facts: [
       { label: 'Город', value: 'Копенгаген, Дания' },
       { label: 'Основан', value: '1896 год (королевская коллекция с XVI века)' },
@@ -109,7 +113,15 @@ export default class InfoModal {
     const data = INFO_CONTENT[key];
     if (!data) return;
 
-    this.titleEl.textContent = data.title;
+    const firstEl = document.createElement('span');
+    firstEl.className = 'info-modal__title-first';
+    firstEl.textContent = data.titleFirst;
+
+    const secondEl = document.createElement('span');
+    secondEl.className = 'info-modal__title-second';
+    secondEl.textContent = data.titleSecond;
+
+    this.titleEl.replaceChildren(firstEl, document.createTextNode(' '), secondEl);
     this.bodyEl.innerHTML = '';
 
     if (data.facts?.length) {
