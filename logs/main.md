@@ -1,5 +1,14 @@
 # Worklog — Main
 
+## 2026-12-05 — Подключение 7-го музея: Minneapolis Institute of Art (США, CC0)
+- **Сделано:**
+  - Проведена разведка по чек-листу: Victoria and Albert Museum (Лондон) отклонён из-за некоммерческой лицензии (`© V&A`, без CC0), Paris Musées — из-за требования API-ключа.
+  - Выбран и подключён **Minneapolis Institute of Art (Mia)** — 2 591 картина живописи строго `rights_type:"Public Domain"` (CC0), без ключа, с мощным азиатским блоком (Япония 1 326, Китай 380, Индия 102), Европой (524), Америками (186) и 503 шедеврами в залах (`room:G*`).
+  - Создан адаптер `demo/js/modules/museums/mia.js` (кэш `total`, `pageBuffer`, low-watermark рефилл, `prefetchImage`, `probeImage` через `new Image()` для отсева редких `403`-картинок без CORS-ошибок, `searchCatalog`, `fetchById`).
+  - Подключён в `ArtApi.js`, `SearchCatalog.js`, `Gallery.js`, `InfoModal.js`, обновлён `ARCHITECTURE.md`, проверено в браузере.
+- **Файлы:** `demo/js/modules/museums/mia.js`, `demo/js/modules/{ArtApi,SearchCatalog,Gallery,InfoModal}.js`, `ARCHITECTURE.md`.
+- **Дальше:** подготовка PWA → TWA под Android (RuStore / Google Play) или следующий CC0-музей.
+
 ## 2026-12-05 — Подключение 6-го музея: National Gallery of Art (США, CC0)
 - **Сделано:**
   - Проведена разведка NGA: live REST Search API отсутствует, но официальный датасет `NationalGalleryOfArt/opendata` (CC0) + IIIF `api.nga.gov/iiif` отдают картинки с `Access-Control-Allow-Origin: *`.

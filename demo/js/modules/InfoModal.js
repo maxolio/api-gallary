@@ -4,7 +4,7 @@ const INFO_CONTENT = {
     titleSecond: '«Музей в кармане»',
     facts: [
       { label: 'Формат', value: 'Карманная цифровая галерея' },
-      { label: 'Собрание', value: '6 музеев мира, более 32 000 картин' },
+      { label: 'Собрание', value: '7 музеев мира, более 34 500 картин' },
       { label: 'Лицензия', value: 'Открытые архивы (Open Access, CC0)' },
       { label: 'Возможности', value: 'Поиск, избранное, зум и перевод (RU)' },
     ],
@@ -140,6 +140,27 @@ const INFO_CONTENT = {
       url: 'https://www.nga.gov/',
     },
   },
+  mia: {
+    titleFirst: 'Minneapolis Institute of Art',
+    titleSecond: '(Mia)',
+    facts: [
+      { label: 'Город', value: 'Миннеаполис, Миннесота, США' },
+      { label: 'Основан', value: '1883 год' },
+      { label: 'Вход', value: 'Всегда бесплатный' },
+      { label: 'Живопись в архиве', value: '2 591 картина в Open Access (CC0)' },
+      { label: 'Охват', value: 'Азия (Япония, Китай, Индия), Европа и Америки' },
+      { label: 'Главные имена', value: 'Рембрандт, Ван Гог, Моне, Эль Греко, Пуссен, мастера Эдо' },
+    ],
+    paragraphs: [
+      'Один из крупнейших художественных музеев Среднего Запада США с бесплатным входом и более чем 90 000 произведений в собрании.',
+      'Mia славится одной из лучших за пределами Азии коллекций японских ширм, свитков эпохи Эдо, китайской живописи и индийских миниатюр с подробными кураторскими описаниями.',
+      'Среди европейских жемчужин — знаменитая «Лукреция» Рембрандта (1666), «Оливковые деревья» Ван Гога, полотна Эль Греко, Никола Пуссена и редкая латиноамериканская живопись XVII–XVIII веков.',
+    ],
+    link: {
+      text: 'Официальный сайт Mia ↗',
+      url: 'https://new.artsmia.org/',
+    },
+  },
 };
 
 export default class InfoModal {
@@ -265,7 +286,7 @@ export default class InfoModal {
 
       this.titleEl.replaceChildren(firstEl, document.createTextNode(' '), secondEl);
 
-      ['met', 'cleveland', 'nga', 'smk', 'rijks', 'japan'].forEach((museumKey) => {
+      ['met', 'cleveland', 'nga', 'mia', 'smk', 'rijks', 'japan'].forEach((museumKey) => {
         const data = INFO_CONTENT[museumKey];
         if (!data) return;
 

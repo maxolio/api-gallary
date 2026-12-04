@@ -4,12 +4,14 @@ import smk from './museums/smk.js';
 import rijks from './museums/rijks.js';
 import japan from './museums/japan.js';
 import nga from './museums/nga.js';
+import mia from './museums/mia.js';
 import { getCategoryConfig } from './museums/utils.js';
 
 const MUSEUM_MODULES = {
   met,
   cleveland,
   nga,
+  mia,
   smk,
   rijks,
   japan,
@@ -61,7 +63,7 @@ export default class ArtApi {
    * Загружает конкретную картину по её ID (для deep-link «Поделиться»).
    */
   async fetchArtworkById(museum, fullId) {
-    const rawId = String(fullId || '').replace(/^(met|cma|smk|rijks|jps|nga)-/, '');
+    const rawId = String(fullId || '').replace(/^(met|cma|smk|rijks|jps|nga|mia)-/, '');
     if (!rawId) {
       throw new Error('Некорректный ID картины.');
     }

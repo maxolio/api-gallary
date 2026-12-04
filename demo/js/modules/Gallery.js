@@ -124,6 +124,7 @@ export default class Gallery {
       met: 'США',
       cleveland: 'США',
       nga: 'США',
+      mia: 'США',
       smk: 'Дания',
       rijks: 'Нидерланды',
       japan: 'Япония',
