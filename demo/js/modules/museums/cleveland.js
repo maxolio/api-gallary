@@ -229,9 +229,15 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
 
   const json = await response.json();
   const list = json.data || [];
-  const validArtworks = list.filter(
-    (item) => item.images?.web?.url && (mode === 'sequential' || !excludeIds.has(`cma-${item.id}`))
-  );
+  const withImage = list.filter((item) => item.images?.web?.url);
+  let validArtworks =
+    mode === 'sequential'
+      ? withImage
+      : withImage.filter((item) => !excludeIds.has(`cma-${item.id}`));
+
+  if (validArtworks.length === 0 && withImage.length > 0 && (total <= 10 || attempts >= 2)) {
+    validArtworks = withImage;
+  }
 
   if (validArtworks.length === 0) {
     return fetchRandom(categoryId, mode, index + 10, query, artistOnly, excludeIds, attempts + 1);

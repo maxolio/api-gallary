@@ -293,11 +293,15 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
 
   const json = await response.json();
   const list = json.items || [];
-  const validArtworks = list.filter(
-    (item) =>
-      item.image_thumbnail &&
-      (mode === 'sequential' || !excludeIds.has(`smk-${item.object_number || item.id}`))
-  );
+  const withImage = list.filter((item) => item.image_thumbnail);
+  let validArtworks =
+    mode === 'sequential'
+      ? withImage
+      : withImage.filter((item) => !excludeIds.has(`smk-${item.object_number || item.id}`));
+
+  if (validArtworks.length === 0 && withImage.length > 0 && (total <= 10 || attempts >= 2)) {
+    validArtworks = withImage;
+  }
 
   if (validArtworks.length === 0) {
     return fetchRandom(categoryId, mode, index + 10, query, artistOnly, excludeIds, attempts + 1);

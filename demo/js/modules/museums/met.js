@@ -269,10 +269,15 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
 
   const searchJson = await searchResponse.json();
   const allIds = searchJson.objectIDs || [];
-  const availableIds =
+  const nonBrokenIds = allIds.filter((id) => !excludeIds.has(`met-broken-${id}`));
+  let availableIds =
     mode === 'sequential'
-      ? allIds.filter((id) => !excludeIds.has(`met-broken-${id}`))
-      : allIds.filter((id) => !excludeIds.has(`met-${id}`) && !excludeIds.has(`met-broken-${id}`));
+      ? nonBrokenIds
+      : nonBrokenIds.filter((id) => !excludeIds.has(`met-${id}`));
+
+  if (availableIds.length === 0 && nonBrokenIds.length > 0 && (total <= 10 || attempts >= 2)) {
+    availableIds = nonBrokenIds;
+  }
 
   if (availableIds.length === 0) {
     return fetchRandom(categoryId, mode, index + 10, query, artistOnly, excludeIds, attempts + 1);
