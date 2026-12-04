@@ -249,6 +249,11 @@ export default class Gallery {
         ? `Поиск · ${museumName}`
         : 'Поиск и каталог';
     }
+    if (this.elements.searchInput) {
+      this.elements.searchInput.placeholder = museumName
+        ? `Поиск · ${museumName}`
+        : 'Поиск...';
+    }
 
     const groups = SEARCH_CATALOG[museum] || [];
     const fragment = document.createDocumentFragment();
