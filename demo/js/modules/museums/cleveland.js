@@ -1,6 +1,8 @@
-import { stripHtml, getCategoryConfig } from './utils.js';
+import { stripHtml, getCategoryConfig, prefetchImage, setBuffer, takeFromBuffer } from './utils.js';
 
 const BASE_URL = 'https://openaccess-api.clevelandart.org/api/artworks/';
+const totalCache = new Map();
+const pageBuffer = new Map();
 
 const categories = [
   { id: 'all', label: 'Вся живопись', count: 3964, param: '' },
@@ -178,6 +180,12 @@ function normalize(item) {
 }
 
 async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeIds, attempts = 0) {
+  const bufferKey = `${mode}|${categoryId}|${query}|${artistOnly ? '1' : '0'}`;
+  if (attempts === 0) {
+    const buffered = takeFromBuffer(pageBuffer, bufferKey, mode, index, excludeIds);
+    if (buffered) return buffered;
+  }
+
   if (attempts >= 5) {
     throw new Error('Не удалось подобрать картину из коллекции Cleveland.');
   }
@@ -188,17 +196,23 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
   const queryParam = artistOnly ? 'artists' : 'q';
 
   if (query) {
-    const probeParams = new URLSearchParams({ has_image: '1', type: 'Painting', cc0: '1', limit: '1' });
-    if (isHighlights) {
-      probeParams.set('highlight', '1');
+    const cacheKey = `${categoryId}|${query}|${artistOnly ? '1' : '0'}`;
+    if (totalCache.has(cacheKey)) {
+      total = totalCache.get(cacheKey);
     } else {
-      probeParams.set(queryParam, query);
+      const probeParams = new URLSearchParams({ has_image: '1', type: 'Painting', cc0: '1', limit: '1' });
+      if (isHighlights) {
+        probeParams.set('highlight', '1');
+      } else {
+        probeParams.set(queryParam, query);
+      }
+      if (category.param) probeParams.set('department', category.param);
+      const probeRes = await fetch(`${BASE_URL}?${probeParams}`);
+      if (!probeRes.ok) throw new Error(`Ошибка поиска Cleveland: ${probeRes.status}`);
+      const probeJson = await probeRes.json();
+      total = probeJson.info?.total || 0;
+      totalCache.set(cacheKey, total);
     }
-    if (category.param) probeParams.set('department', category.param);
-    const probeRes = await fetch(`${BASE_URL}?${probeParams}`);
-    if (!probeRes.ok) throw new Error(`Ошибка поиска Cleveland: ${probeRes.status}`);
-    const probeJson = await probeRes.json();
-    total = probeJson.info?.total || 0;
     if (total === 0) throw new Error('По этому запросу ничего не найдено.');
   }
 
@@ -243,19 +257,28 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
     return fetchRandom(categoryId, mode, index + 10, query, artistOnly, excludeIds, attempts + 1);
   }
 
-  const chosen =
-    mode === 'sequential'
-      ? validArtworks[0]
-      : validArtworks[Math.floor(Math.random() * validArtworks.length)];
-  const indexInPage = list.indexOf(chosen);
-  const position = Math.min(total, skip + Math.max(0, indexInPage) + 1);
+  const prepared = validArtworks.map((item) => {
+    const indexInPage = list.indexOf(item);
+    const position = Math.min(total, skip + Math.max(0, indexInPage) + 1);
+    return {
+      ...normalize(item),
+      categoryLabel: category.label,
+      position,
+      total,
+    };
+  });
 
-  return {
-    ...normalize(chosen),
-    categoryLabel: category.label,
-    position,
-    total,
-  };
+  if (mode !== 'sequential') {
+    prepared.sort(() => Math.random() - 0.5);
+  }
+
+  const [chosen, ...rest] = prepared;
+  if (rest.length > 0) {
+    setBuffer(pageBuffer, bufferKey, rest);
+    prefetchImage(rest[0].imageWeb);
+  }
+
+  return chosen;
 }
 
 async function fetchById(rawId) {

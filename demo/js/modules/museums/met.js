@@ -1,9 +1,10 @@
-import { getCategoryConfig } from './utils.js';
+import { getCategoryConfig, prefetchImage, setBuffer, takeFromBuffer } from './utils.js';
 
 const SEARCH_BASE = 'https://collectionapi.metmuseum.org/public/collection/v1.1/search';
 const OBJECT_BASE = 'https://collectionapi.metmuseum.org/public/collection/v1/objects/';
 
 const totalCache = new Map();
+const pageBuffer = new Map();
 
 const categories = [
   { id: 'all', label: 'Вся живопись', count: 9070, param: '' },
@@ -205,6 +206,12 @@ function normalize(item) {
 }
 
 async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeIds, attempts = 0) {
+  const bufferKey = `${mode}|${categoryId}|${query}|${artistOnly ? '1' : '0'}`;
+  if (attempts === 0) {
+    const buffered = takeFromBuffer(pageBuffer, bufferKey, mode, index, excludeIds);
+    if (buffered) return buffered;
+  }
+
   if (attempts >= 5) {
     throw new Error('Не удалось подобрать картину из коллекции The Met.');
   }
@@ -306,21 +313,31 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
       })
     );
 
+    const validBatch = [];
     for (const { candidateId, item } of results) {
       if (item && (item.primaryImageSmall || item.primaryImage)) {
         const indexInPage = allIds.indexOf(candidateId);
         const position = Math.min(total, offset + Math.max(0, indexInPage) + 1);
 
-        return {
+        validBatch.push({
           ...normalize(item),
           categoryLabel: category.label,
           position,
           total,
-        };
+        });
+      } else {
+        nextExcludeIds.add(`met-${candidateId}`);
+        nextExcludeIds.add(`met-broken-${candidateId}`);
       }
+    }
 
-      nextExcludeIds.add(`met-${candidateId}`);
-      nextExcludeIds.add(`met-broken-${candidateId}`);
+    if (validBatch.length > 0) {
+      const [chosen, ...rest] = validBatch;
+      if (rest.length > 0) {
+        setBuffer(pageBuffer, bufferKey, rest);
+        prefetchImage(rest[0].imageWeb);
+      }
+      return chosen;
     }
   }
 

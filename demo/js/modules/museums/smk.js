@@ -1,6 +1,8 @@
-import { stripHtml, getCategoryConfig } from './utils.js';
+import { stripHtml, getCategoryConfig, prefetchImage, setBuffer, takeFromBuffer } from './utils.js';
 
 const SEARCH_BASE = 'https://api.smk.dk/api/v1/art/search/';
+const totalCache = new Map();
+const pageBuffer = new Map();
 const OBJECT_BASE = 'https://api.smk.dk/api/v1/art/';
 
 const categories = [
@@ -232,6 +234,12 @@ function normalize(item) {
 }
 
 async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeIds, attempts = 0) {
+  const bufferKey = `${mode}|${categoryId}|${query}|${artistOnly ? '1' : '0'}`;
+  if (attempts === 0) {
+    const buffered = takeFromBuffer(pageBuffer, bufferKey, mode, index, excludeIds);
+    if (buffered) return buffered;
+  }
+
   if (attempts >= 5) {
     throw new Error('Не удалось подобрать картину из коллекции SMK.');
   }
@@ -259,16 +267,22 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
   let total = category.count;
 
   if (query) {
-    const probeParams = new URLSearchParams({
-      keys,
-      filters: filtersParam,
-      rows: '0',
-      lang: 'en',
-    });
-    const probeRes = await fetch(`${SEARCH_BASE}?${probeParams}`);
-    if (!probeRes.ok) throw new Error(`Ошибка поиска SMK: ${probeRes.status}`);
-    const probeJson = await probeRes.json();
-    total = probeJson.found || 0;
+    const cacheKey = `${categoryId}|${query}|${artistOnly ? '1' : '0'}`;
+    if (totalCache.has(cacheKey)) {
+      total = totalCache.get(cacheKey);
+    } else {
+      const probeParams = new URLSearchParams({
+        keys,
+        filters: filtersParam,
+        rows: '0',
+        lang: 'en',
+      });
+      const probeRes = await fetch(`${SEARCH_BASE}?${probeParams}`);
+      if (!probeRes.ok) throw new Error(`Ошибка поиска SMK: ${probeRes.status}`);
+      const probeJson = await probeRes.json();
+      total = probeJson.found || 0;
+      totalCache.set(cacheKey, total);
+    }
     if (total === 0) throw new Error('По этому запросу ничего не найдено.');
   }
 
@@ -307,19 +321,28 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
     return fetchRandom(categoryId, mode, index + 10, query, artistOnly, excludeIds, attempts + 1);
   }
 
-  const chosen =
-    mode === 'sequential'
-      ? validArtworks[0]
-      : validArtworks[Math.floor(Math.random() * validArtworks.length)];
-  const indexInPage = list.indexOf(chosen);
-  const position = Math.min(total, offset + Math.max(0, indexInPage) + 1);
+  const prepared = validArtworks.map((item) => {
+    const indexInPage = list.indexOf(item);
+    const position = Math.min(total, offset + Math.max(0, indexInPage) + 1);
+    return {
+      ...normalize(item),
+      categoryLabel: category.label,
+      position,
+      total,
+    };
+  });
 
-  return {
-    ...normalize(chosen),
-    categoryLabel: category.label,
-    position,
-    total,
-  };
+  if (mode !== 'sequential') {
+    prepared.sort(() => Math.random() - 0.5);
+  }
+
+  const [chosen, ...rest] = prepared;
+  if (rest.length > 0) {
+    setBuffer(pageBuffer, bufferKey, rest);
+    prefetchImage(rest[0].imageWeb);
+  }
+
+  return chosen;
 }
 
 async function fetchById(rawId) {
