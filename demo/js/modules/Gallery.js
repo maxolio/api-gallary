@@ -8,9 +8,12 @@ import ThemeSwitcher from './ThemeSwitcher.js';
 import TranslatorApi from './TranslatorApi.js';
 
 export default class Gallery {
+  static STATE_STORAGE_KEY = 'quiet-museum-state';
+
   selectors = {
     museumSelect: '[data-js="museum-select"]',
     categorySelect: '[data-js="category-select"]',
+    filtersReset: '[data-js="filters-reset"]',
     searchToggle: '[data-js="search-toggle"]',
     searchModal: '[data-js="search-modal"]',
     searchClose: '[data-js="search-close"]',
@@ -54,15 +57,16 @@ export default class Gallery {
     const sharedMuseum = urlParams.get('museum');
     const sharedId = urlParams.get('id');
     const hasSharedArtwork = Boolean(sharedId && sharedMuseum && ArtApi.MUSEUMS[sharedMuseum]);
+    const saved = hasSharedArtwork ? null : this.loadSavedState();
 
     this.state = {
-      museum: hasSharedArtwork ? sharedMuseum : 'met',
-      category: 'all',
-      mode: 'random',
+      museum: hasSharedArtwork ? sharedMuseum : (saved?.museum || 'met'),
+      category: saved?.category || 'all',
+      mode: saved?.mode || 'random',
       nextIndex: 0,
-      query: '',
-      queryLabel: '',
-      artistOnly: false,
+      query: saved?.query || '',
+      queryLabel: saved?.queryLabel || '',
+      artistOnly: Boolean(saved?.artistOnly),
       history: [],
       currentIndex: -1,
     };
@@ -70,6 +74,7 @@ export default class Gallery {
     this.elements = {
       museumSelect: document.querySelector(this.selectors.museumSelect),
       categorySelect: document.querySelector(this.selectors.categorySelect),
+      filtersReset: document.querySelector(this.selectors.filtersReset),
       searchToggle: document.querySelector(this.selectors.searchToggle),
       searchModal: document.querySelector(this.selectors.searchModal),
       searchClose: document.querySelector(this.selectors.searchClose),
@@ -127,6 +132,7 @@ export default class Gallery {
 
     this.renderCategoryOptions(this.state.museum);
     this.renderSearchCatalog(this.state.museum);
+    this.syncSavedUiState();
     this.updateFavoritesCounter();
     this.bindEvents();
     if (hasSharedArtwork) {
@@ -134,6 +140,88 @@ export default class Gallery {
     } else {
       this.loadNextArtwork();
     }
+  }
+
+  loadSavedState() {
+    try {
+      const raw = localStorage.getItem(Gallery.STATE_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const museum = ArtApi.MUSEUMS[parsed?.museum] ? parsed.museum : 'met';
+      const validCategories = (ArtApi.CATEGORIES[museum] || []).map((c) => c.id);
+      const category = validCategories.includes(parsed?.category) ? parsed.category : 'all';
+      const mode = parsed?.mode === 'sequential' ? 'sequential' : 'random';
+      return {
+        museum,
+        category,
+        mode,
+        query: typeof parsed?.query === 'string' ? parsed.query : '',
+        queryLabel: typeof parsed?.queryLabel === 'string' ? parsed.queryLabel : '',
+        artistOnly: Boolean(parsed?.artistOnly),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  saveState() {
+    try {
+      localStorage.setItem(
+        Gallery.STATE_STORAGE_KEY,
+        JSON.stringify({
+          museum: this.state.museum,
+          category: this.state.category,
+          mode: this.state.mode,
+          query: this.state.query,
+          queryLabel: this.state.queryLabel,
+          artistOnly: this.state.artistOnly,
+        })
+      );
+    } catch {
+      // Игнорируем ограничения приватного режима
+    }
+  }
+
+  syncSavedUiState() {
+    const hasQuery = Boolean(this.state.query);
+    this.elements.searchInput.value = this.state.queryLabel || this.state.query;
+    this.elements.searchToggle.classList.toggle('is-active', hasQuery);
+    this.elements.searchReset.hidden = !hasQuery;
+    this.elements.modeToggle.classList.toggle('is-sequential', this.state.mode === 'sequential');
+    this.updateResetButton();
+  }
+
+  updateResetButton() {
+    const isModified =
+      this.state.museum !== 'met' ||
+      this.state.category !== 'all' ||
+      this.state.mode !== 'random' ||
+      Boolean(this.state.query);
+    this.elements.filtersReset.disabled = !isModified;
+  }
+
+  resetAllFilters() {
+    this.state.museum = 'met';
+    this.state.category = 'all';
+    this.state.mode = 'random';
+    this.state.query = '';
+    this.state.queryLabel = '';
+    this.state.artistOnly = false;
+    this.state.nextIndex = 0;
+    this.state.currentIndex = this.state.history.length - 1;
+
+    try {
+      localStorage.removeItem(Gallery.STATE_STORAGE_KEY);
+    } catch {
+      // Игнорируем ограничения приватного режима
+    }
+
+    this.museumSelect.setValue('met');
+    this.renderCategoryOptions('met');
+    this.renderSearchCatalog('met');
+    this.updateActiveSearchTag('', false);
+    this.syncSavedUiState();
+    this.loadNextArtwork();
   }
 
   renderCategoryOptions(museum) {
@@ -207,6 +295,7 @@ export default class Gallery {
     this.elements.prevBtn.addEventListener('click', () => this.showPrevArtwork());
     this.elements.nextBtn.addEventListener('click', () => this.loadNextArtwork());
     this.elements.modeToggle.addEventListener('click', () => this.toggleMode());
+    this.elements.filtersReset.addEventListener('click', () => this.resetAllFilters());
     this.elements.shareBtn.addEventListener('click', () => this.shareCurrentArtwork());
     this.elements.favoriteBtn.addEventListener('click', () => this.toggleFavoriteCurrentArtwork());
     this.elements.translateBtn.addEventListener('click', () => this.toggleTranslation());
@@ -332,6 +421,8 @@ export default class Gallery {
     this.state.currentIndex = this.state.history.length - 1;
     this.elements.searchToggle.classList.add('is-active');
     this.elements.searchReset.hidden = false;
+    this.saveState();
+    this.updateResetButton();
     this.loadNextArtwork();
   }
 
@@ -346,6 +437,8 @@ export default class Gallery {
     this.elements.searchToggle.classList.remove('is-active');
     this.elements.searchReset.hidden = true;
     this.state.currentIndex = this.state.history.length - 1;
+    this.saveState();
+    this.updateResetButton();
     this.loadNextArtwork();
   }
 
@@ -355,6 +448,8 @@ export default class Gallery {
     if (this.state.mode === 'sequential') {
       this.state.nextIndex = currentArtwork?.position || 0;
     }
+    this.saveState();
+    this.updateResetButton();
     this.updateStatusBar(currentArtwork);
   }
 
@@ -422,6 +517,8 @@ export default class Gallery {
     this.renderCategoryOptions(museum);
     this.renderSearchCatalog(museum);
     this.state.currentIndex = this.state.history.length - 1;
+    this.saveState();
+    this.updateResetButton();
     this.loadNextArtwork();
   }
 
@@ -431,6 +528,8 @@ export default class Gallery {
     this.state.category = category;
     this.state.nextIndex = 0;
     this.state.currentIndex = this.state.history.length - 1;
+    this.saveState();
+    this.updateResetButton();
     this.loadNextArtwork();
   }
 
