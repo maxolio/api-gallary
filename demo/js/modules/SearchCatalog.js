@@ -115,6 +115,13 @@ const MET_CATALOG = [
       { query: 'fog', label: 'Туман' },
     ],
   },
+  {
+    id: 'highlights',
+    title: 'Шедевры коллекции',
+    tags: [
+      { query: '__highlights__', label: '★ Шедевры коллекции' },
+    ],
+  },
 ];
 
 const CLEVELAND_CATALOG = [
@@ -230,6 +237,13 @@ const CLEVELAND_CATALOG = [
       { query: 'storm', label: 'Буря' },
     ],
   },
+  {
+    id: 'highlights',
+    title: 'Шедевры коллекции',
+    tags: [
+      { query: '__highlights__', label: '★ Шедевры коллекции' },
+    ],
+  },
 ];
 
 const SMK_CATALOG = [
@@ -317,6 +331,13 @@ const SMK_CATALOG = [
       { query: 'snow', label: 'Снег' },
       { query: 'storm', label: 'Буря' },
       { query: 'sunlight', label: 'Солнечный свет' },
+    ],
+  },
+  {
+    id: 'highlights',
+    title: 'Шедевры коллекции',
+    tags: [
+      { query: '__highlights__', label: '★ Шедевры коллекции' },
     ],
   },
 ];

@@ -324,13 +324,17 @@ export default class ArtApi {
     }
 
     const category = this.getCategoryConfig('smk', categoryId);
+    const isHighlights = query === '__highlights__';
     const filters = ['[has_image:true]', '[object_names:painting]', '[public_domain:true]'];
     if (category.param) {
       filters.push(category.param);
     }
+    if (isHighlights && !filters.includes('[on_display:true]')) {
+      filters.push('[on_display:true]');
+    }
 
     let keys = '*';
-    if (query) {
+    if (query && !isHighlights) {
       if (artistOnly) {
         filters.push(`[artist:${query}]`);
       } else {
@@ -407,12 +411,17 @@ export default class ArtApi {
     }
 
     const category = this.getCategoryConfig('cleveland', categoryId);
+    const isHighlights = query === '__highlights__';
     let total = category.count;
     const queryParam = artistOnly ? 'artists' : 'q';
 
     if (query) {
       const probeParams = new URLSearchParams({ has_image: '1', type: 'Painting', cc0: '1', limit: '1' });
-      probeParams.set(queryParam, query);
+      if (isHighlights) {
+        probeParams.set('highlight', '1');
+      } else {
+        probeParams.set(queryParam, query);
+      }
       if (category.param) probeParams.set('department', category.param);
       const probeRes = await fetch(`${ArtApi.CLEVELAND_BASE}?${probeParams}`);
       if (!probeRes.ok) throw new Error(`Ошибка поиска Cleveland: ${probeRes.status}`);
@@ -435,7 +444,11 @@ export default class ArtApi {
       limit: '10',
     });
     if (category.param) params.set('department', category.param);
-    if (query) params.set(queryParam, query);
+    if (isHighlights) {
+      params.set('highlight', '1');
+    } else if (query) {
+      params.set(queryParam, query);
+    }
 
     const response = await fetch(`${ArtApi.CLEVELAND_BASE}?${params}`);
     if (!response.ok) {
@@ -473,11 +486,12 @@ export default class ArtApi {
     }
 
     const category = this.getCategoryConfig('met', categoryId);
-    const searchQuery = query || '*';
+    const isHighlights = query === '__highlights__';
+    const searchQuery = isHighlights ? '*' : (query || '*');
     let total = category.count;
 
     if (query) {
-      const cacheKey = `${categoryId}:${artistOnly ? 'artist' : 'all'}:${searchQuery}`;
+      const cacheKey = `${categoryId}:${isHighlights ? 'highlights' : artistOnly ? 'artist' : 'all'}:${searchQuery}`;
       if (this.metTotalCache.has(cacheKey)) {
         total = this.metTotalCache.get(cacheKey);
       } else {
@@ -488,7 +502,8 @@ export default class ArtApi {
           q: searchQuery,
           limit: '1',
         });
-        if (artistOnly) probeParams.set('artistOrCulture', 'true');
+        if (isHighlights) probeParams.set('isHighlight', 'true');
+        if (artistOnly && !isHighlights) probeParams.set('artistOrCulture', 'true');
         if (category.param) probeParams.set('departmentId', category.param);
         const probeRes = await fetch(`${ArtApi.MET_SEARCH_BASE}?${probeParams}`);
         if (!probeRes.ok) throw new Error(`Ошибка поиска The Met: ${probeRes.status}`);
@@ -513,7 +528,10 @@ export default class ArtApi {
       offset: String(offset),
       limit: '10',
     });
-    if (artistOnly) {
+    if (isHighlights) {
+      params.set('isHighlight', 'true');
+    }
+    if (artistOnly && !isHighlights) {
       params.set('artistOrCulture', 'true');
     }
     if (category.param) {

@@ -916,13 +916,22 @@ export default class Gallery {
     } catch (error) {
       if (requestId !== this.loadRequestId) return;
 
+      const museumName = ArtApi.MUSEUMS[this.state.museum] || 'музея';
+      const isNetworkOrServerError = /failed to fetch|networkerror|load failed|ошибка api|ошибка поиска|5\d\d/i.test(
+        error.message || ''
+      );
+
       this.elements.image.classList.remove('is-loading');
       this.elements.image.hidden = true;
       this.elements.badge.hidden = true;
-      this.elements.title.textContent = 'Не удалось загрузить картину';
+      this.elements.title.textContent = isNetworkOrServerError
+        ? 'Музей временно недоступен'
+        : 'Не удалось загрузить картину';
       this.elements.artist.textContent = '';
       this.elements.meta.textContent = '';
-      this.elements.description.textContent = `Ошибка: ${error.message}`;
+      this.elements.description.textContent = isNetworkOrServerError
+        ? `Сервер музея ${museumName} сейчас не отвечает. Подождите немного и попробуйте позже — или выберите другой музей.`
+        : error.message;
       this.elements.description.hidden = false;
       this.elements.link.hidden = true;
       this.elements.prevBtn.disabled = this.state.currentIndex <= 0;
