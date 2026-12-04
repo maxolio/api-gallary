@@ -34,6 +34,9 @@ export default class Gallery {
     status: '[data-js="artwork-status"]',
     modeToggle: '[data-js="mode-toggle"]',
     badge: '[data-js="artwork-badge"]',
+    infoContent: '[data-js="artwork-info-content"]',
+    infoFade: '[data-js="artwork-fade"]',
+    infoExpandBtn: '[data-js="artwork-expand-btn"]',
     title: '[data-js="artwork-title"]',
     artist: '[data-js="artwork-artist"]',
     meta: '[data-js="artwork-meta"]',
@@ -54,6 +57,8 @@ export default class Gallery {
     this.infoModal = new InfoModal();
     this.loadRequestId = 0;
     this.shareTimer = null;
+    this.renderedArtworkId = null;
+    this.expandTimer = null;
     const urlParams = new URLSearchParams(window.location.search);
     const sharedMuseum = urlParams.get('museum');
     const sharedId = urlParams.get('id');
@@ -96,6 +101,9 @@ export default class Gallery {
       status: document.querySelector(this.selectors.status),
       modeToggle: document.querySelector(this.selectors.modeToggle),
       badge: document.querySelector(this.selectors.badge),
+      infoContent: document.querySelector(this.selectors.infoContent),
+      infoFade: document.querySelector(this.selectors.infoFade),
+      infoExpandBtn: document.querySelector(this.selectors.infoExpandBtn),
       title: document.querySelector(this.selectors.title),
       artist: document.querySelector(this.selectors.artist),
       meta: document.querySelector(this.selectors.meta),
@@ -306,6 +314,7 @@ export default class Gallery {
     this.elements.shareBtn.addEventListener('click', () => this.shareCurrentArtwork());
     this.elements.favoriteBtn.addEventListener('click', () => this.toggleFavoriteCurrentArtwork());
     this.elements.translateBtn.addEventListener('click', () => this.toggleTranslation());
+    this.elements.infoExpandBtn.addEventListener('click', () => this.expandArtworkInfo());
     this.elements.image.addEventListener('click', () => this.openCurrentArtworkModal());
 
     this.elements.searchToggle.addEventListener('click', () => {
@@ -593,6 +602,64 @@ export default class Gallery {
     this.elements.favoriteBtn.disabled = false;
     this.updateFavoriteButton(artwork);
     this.elements.prevBtn.disabled = this.state.currentIndex <= 0;
+
+    if (artwork.id !== this.renderedArtworkId) {
+      this.renderedArtworkId = artwork.id;
+      this.resetArtworkInfoExpand();
+    }
+    this.updateInfoOverflow();
+  }
+
+  resetArtworkInfoExpand() {
+    if (this.expandTimer) {
+      clearTimeout(this.expandTimer);
+      this.expandTimer = null;
+    }
+    this.elements.infoContent.classList.remove('is-expanded');
+    this.elements.infoContent.style.maxHeight = '';
+    this.elements.infoFade.classList.remove('is-hiding');
+  }
+
+  updateInfoOverflow() {
+    if (this.elements.infoContent.classList.contains('is-expanded')) {
+      this.elements.infoFade.hidden = true;
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      const content = this.elements.infoContent;
+      if (content.classList.contains('is-expanded')) {
+        this.elements.infoFade.hidden = true;
+        return;
+      }
+      const isOverflowing = content.scrollHeight > content.clientHeight + 4;
+      this.elements.infoFade.hidden = !isOverflowing;
+    });
+  }
+
+  expandArtworkInfo() {
+    const content = this.elements.infoContent;
+    const fade = this.elements.infoFade;
+    if (content.classList.contains('is-expanded')) return;
+
+    const startHeight = content.clientHeight;
+    const endHeight = content.scrollHeight;
+
+    fade.classList.add('is-hiding');
+    content.style.maxHeight = `${startHeight}px`;
+    content.offsetHeight;
+    content.style.maxHeight = `${endHeight}px`;
+
+    if (this.expandTimer) {
+      clearTimeout(this.expandTimer);
+    }
+    this.expandTimer = setTimeout(() => {
+      this.expandTimer = null;
+      content.classList.add('is-expanded');
+      content.style.maxHeight = '';
+      fade.hidden = true;
+      fade.classList.remove('is-hiding');
+    }, 320);
   }
 
   updateFavoriteButton(artwork) {

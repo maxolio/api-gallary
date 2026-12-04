@@ -4,24 +4,82 @@
   border-radius: var(--radius);
   padding: 14px 10px;
   margin-block: clamp(60px, 6vw, 80px);
-  height: clamp(420px, 62vh, 560px);
+  min-height: clamp(420px, 62vh, 560px);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .artwork__info-content {
+  position: relative;
   flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: none;
+  max-height: clamp(320px, 48vh, 460px);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  transition: max-height 0.3s ease;
 }
 
-.artwork__info-content::-webkit-scrollbar {
+.artwork__info-content.is-expanded {
+  max-height: none;
+  overflow: visible;
+  transition: none;
+}
+
+.artwork__fade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 88px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 2px;
+  background: linear-gradient(to bottom, transparent 0%, var(--surface) 68%);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+
+.artwork__fade.is-hiding {
+  opacity: 0;
+}
+
+.artwork__fade[hidden] {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artwork__info-content,
+  .artwork__fade {
+    transition: none;
+  }
+}
+
+.artwork__expand-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background-color: transparent;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--logo-second);
+  cursor: pointer;
+  transition: color 0.15s, transform 0.15s;
+}
+
+.artwork__expand-btn:hover {
+  color: var(--logo-first);
+}
+
+.artwork__expand-btn:active {
+  transform: translateY(1px);
 }
 
 .artwork__badge {

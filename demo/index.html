@@ -206,7 +206,8 @@
 
     <section class="artwork__info"
              aria-live="polite">
-      <div class="artwork__info-content">
+      <div class="artwork__info-content"
+           data-js="artwork-info-content">
         <span class="artwork__badge"
               data-js="artwork-badge"
               hidden>★ Шедевр коллекции</span>
@@ -239,6 +240,26 @@
             <path d="M7 7h10v10"/>
           </svg>
         </a>
+        <div class="artwork__fade"
+             data-js="artwork-fade"
+             hidden>
+          <button class="artwork__expand-btn"
+                  type="button"
+                  data-js="artwork-expand-btn">
+            <span>Читать дальше</span>
+            <svg width="15"
+                 height="15"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="artwork__actions">
         <button class="btn artwork__translate-btn"
