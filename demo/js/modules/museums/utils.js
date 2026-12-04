@@ -15,10 +15,11 @@ export function getCategoryConfig(categories, categoryId) {
 }
 
 /**
- * Тихо предзагружает картинку в кэш браузера.
+ * Тихо предзагружает картинку в кэш браузера (с учётом режима экономии трафика).
  */
 export function prefetchImage(url) {
   if (!url || typeof Image === 'undefined') return;
+  if (typeof navigator !== 'undefined' && navigator.connection?.saveData) return;
   const img = new Image();
   img.src = url;
 }
@@ -35,6 +36,33 @@ export function setBuffer(buffer, key, items, maxKeys = 3) {
     const oldestKey = buffer.keys().next().value;
     buffer.delete(oldestKey);
   }
+}
+
+/**
+ * Фоново догружает следующую пачку в хвост буфера, когда остаётся <= threshold картин (low-watermark).
+ */
+export function scheduleRefill(buffer, refillingKeys, key, threshold, fetchChunk) {
+  const queue = buffer.get(key);
+  if (!queue || queue.length > threshold || refillingKeys.has(key)) return;
+
+  refillingKeys.add(key);
+  fetchChunk()
+    .then((items) => {
+      if (!Array.isArray(items) || items.length === 0) return;
+      const current = buffer.get(key);
+      if (!current) return;
+      const existingIds = new Set(current.map((item) => item.id));
+      const fresh = items.filter((item) => !existingIds.has(item.id));
+      if (fresh.length > 0) {
+        current.push(...fresh);
+      }
+    })
+    .catch(() => {
+      // Фоновая дозагрузка не должна ломать UI
+    })
+    .finally(() => {
+      refillingKeys.delete(key);
+    });
 }
 
 /**

@@ -1,8 +1,9 @@
-import { stripHtml, getCategoryConfig, prefetchImage, setBuffer, takeFromBuffer } from './utils.js';
+import { stripHtml, getCategoryConfig, prefetchImage, scheduleRefill, setBuffer, takeFromBuffer } from './utils.js';
 
 const BASE_URL = 'https://openaccess-api.clevelandart.org/api/artworks/';
 const totalCache = new Map();
 const pageBuffer = new Map();
+const refillingKeys = new Set();
 
 const categories = [
   { id: 'all', label: 'Вся живопись', count: 3964, param: '' },
@@ -179,11 +180,71 @@ function normalize(item) {
   };
 }
 
+async function fetchPageChunk(category, mode, index, query, artistOnly, excludeIds, total) {
+  const isHighlights = query === '__highlights__';
+  const queryParam = artistOnly ? 'artists' : 'q';
+  const maxSkip = Math.max(0, total - 10);
+  const skip =
+    mode === 'sequential'
+      ? index % total
+      : Math.floor(Math.random() * (maxSkip + 1));
+
+  const params = new URLSearchParams({
+    has_image: '1',
+    type: 'Painting',
+    cc0: '1',
+    skip: String(skip),
+    limit: '10',
+  });
+  if (category.param) params.set('department', category.param);
+  if (isHighlights) {
+    params.set('highlight', '1');
+  } else if (query) {
+    params.set(queryParam, query);
+  }
+
+  const response = await fetch(`${BASE_URL}?${params}`);
+  if (!response.ok) return [];
+  const json = await response.json();
+  const list = json.data || [];
+  const withImage = list.filter((item) => item.images?.web?.url);
+  const valid =
+    mode === 'sequential'
+      ? withImage
+      : withImage.filter((item) => !excludeIds.has(`cma-${item.id}`));
+
+  const prepared = valid.map((item) => {
+    const indexInPage = list.indexOf(item);
+    const position = Math.min(total, skip + Math.max(0, indexInPage) + 1);
+    return {
+      ...normalize(item),
+      categoryLabel: category.label,
+      position,
+      total,
+    };
+  });
+
+  if (mode !== 'sequential') {
+    prepared.sort(() => Math.random() - 0.5);
+  }
+  return prepared;
+}
+
 async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeIds, attempts = 0) {
   const bufferKey = `${mode}|${categoryId}|${query}|${artistOnly ? '1' : '0'}`;
   if (attempts === 0) {
     const buffered = takeFromBuffer(pageBuffer, bufferKey, mode, index, excludeIds);
-    if (buffered) return buffered;
+    if (buffered) {
+      if (buffered.total > 10) {
+        const category = getCategoryConfig(categories, categoryId);
+        const remaining = pageBuffer.get(bufferKey)?.length || 0;
+        const nextIndex = index + remaining + 1;
+        scheduleRefill(pageBuffer, refillingKeys, bufferKey, 3, () =>
+          fetchPageChunk(category, mode, nextIndex, query, artistOnly, excludeIds, buffered.total)
+        );
+      }
+      return buffered;
+    }
   }
 
   if (attempts >= 5) {

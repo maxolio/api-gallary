@@ -1,8 +1,9 @@
-import { stripHtml, getCategoryConfig, prefetchImage, setBuffer, takeFromBuffer } from './utils.js';
+import { stripHtml, getCategoryConfig, prefetchImage, scheduleRefill, setBuffer, takeFromBuffer } from './utils.js';
 
 const SEARCH_BASE = 'https://api.smk.dk/api/v1/art/search/';
 const totalCache = new Map();
 const pageBuffer = new Map();
+const refillingKeys = new Set();
 const OBJECT_BASE = 'https://api.smk.dk/api/v1/art/';
 
 const categories = [
@@ -233,11 +234,79 @@ function normalize(item) {
   };
 }
 
+async function fetchPageChunk(category, mode, index, query, artistOnly, excludeIds, total) {
+  const isHighlights = query === '__highlights__';
+  const filters = ['[has_image:true]', '[object_names:painting]', '[public_domain:true]'];
+  if (category.param) filters.push(category.param);
+  if (isHighlights && !filters.includes('[on_display:true]')) {
+    filters.push('[on_display:true]');
+  }
+
+  let keys = '*';
+  if (query && !isHighlights) {
+    if (artistOnly) {
+      filters.push(`[artist:${query}]`);
+    } else {
+      keys = query;
+    }
+  }
+
+  const maxOffset = Math.max(0, total - 10);
+  const offset =
+    mode === 'sequential'
+      ? index % total
+      : Math.floor(Math.random() * (maxOffset + 1));
+
+  const params = new URLSearchParams({
+    keys,
+    filters: filters.join(','),
+    offset: String(offset),
+    rows: '10',
+    lang: 'en',
+  });
+
+  const response = await fetch(`${SEARCH_BASE}?${params}`);
+  if (!response.ok) return [];
+  const json = await response.json();
+  const list = json.items || [];
+  const withImage = list.filter((item) => item.image_thumbnail);
+  const valid =
+    mode === 'sequential'
+      ? withImage
+      : withImage.filter((item) => !excludeIds.has(`smk-${item.object_number || item.id}`));
+
+  const prepared = valid.map((item) => {
+    const indexInPage = list.indexOf(item);
+    const position = Math.min(total, offset + Math.max(0, indexInPage) + 1);
+    return {
+      ...normalize(item),
+      categoryLabel: category.label,
+      position,
+      total,
+    };
+  });
+
+  if (mode !== 'sequential') {
+    prepared.sort(() => Math.random() - 0.5);
+  }
+  return prepared;
+}
+
 async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeIds, attempts = 0) {
   const bufferKey = `${mode}|${categoryId}|${query}|${artistOnly ? '1' : '0'}`;
   if (attempts === 0) {
     const buffered = takeFromBuffer(pageBuffer, bufferKey, mode, index, excludeIds);
-    if (buffered) return buffered;
+    if (buffered) {
+      if (buffered.total > 10) {
+        const category = getCategoryConfig(categories, categoryId);
+        const remaining = pageBuffer.get(bufferKey)?.length || 0;
+        const nextIndex = index + remaining + 1;
+        scheduleRefill(pageBuffer, refillingKeys, bufferKey, 3, () =>
+          fetchPageChunk(category, mode, nextIndex, query, artistOnly, excludeIds, buffered.total)
+        );
+      }
+      return buffered;
+    }
   }
 
   if (attempts >= 5) {
