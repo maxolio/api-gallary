@@ -269,7 +269,6 @@ const SMK_CATALOG = [
       { query: 'forest', label: 'Лес' },
       { query: 'flowers', label: 'Цветы' },
       { query: 'mythology', label: 'Мифология' },
-      { query: 'bible', label: 'Библейский сюжет' },
       { query: 'coast', label: 'Побережье' },
       { query: 'ships', label: 'Корабли' },
       { query: 'animals', label: 'Животные' },
@@ -281,14 +280,9 @@ const SMK_CATALOG = [
     id: 'styles',
     title: 'Эпохи и школы',
     tags: [
-      { query: 'golden age', label: 'Золотой век Дании' },
       { query: 'baroque', label: 'Барокко' },
       { query: 'renaissance', label: 'Возрождение' },
-      { query: 'romanticism', label: 'Романтизм' },
       { query: 'impressionism', label: 'Импрессионизм' },
-      { query: 'modernism', label: 'Модернизм' },
-      { query: 'symbolism', label: 'Символизм' },
-      { query: 'realism', label: 'Реализм' },
     ],
   },
   {

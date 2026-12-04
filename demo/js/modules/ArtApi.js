@@ -27,13 +27,13 @@ export default class ArtApi {
       { id: 'medieval', label: 'Средневековье', count: 103, param: 'Medieval Art' },
     ],
     met: [
-      { id: 'all', label: 'Вся живопись', count: 14424, param: '' },
-      { id: '6', label: 'Азиатская живопись', count: 4748, param: '6' },
-      { id: '21', label: 'Современное искусство', count: 2889, param: '21' },
-      { id: '11', label: 'Европейская живопись', count: 2642, param: '11' },
-      { id: '17', label: 'Средневековье', count: 416, param: '17' },
-      { id: '15', label: 'Коллекция Лемана', count: 364, param: '15' },
-      { id: '14', label: 'Исламская живопись', count: 101, param: '14' },
+      { id: 'all', label: 'Вся живопись', count: 9070, param: '' },
+      { id: '6', label: 'Азиатская живопись', count: 3733, param: '6' },
+      { id: '11', label: 'Европейская живопись', count: 2317, param: '11' },
+      { id: '17', label: 'Средневековье', count: 381, param: '17' },
+      { id: '15', label: 'Коллекция Лемана', count: 236, param: '15' },
+      { id: '21', label: 'Современное искусство', count: 43, param: '21' },
+      { id: '14', label: 'Исламская живопись', count: 43, param: '14' },
     ],
     smk: [
       { id: 'all', label: 'Вся живопись', count: 4632, param: '' },
@@ -482,6 +482,7 @@ export default class ArtApi {
       } else {
         const probeParams = new URLSearchParams({
           hasImages: 'true',
+          openAccess: 'true',
           medium: 'Paintings',
           q: searchQuery,
           limit: '1',
@@ -505,6 +506,7 @@ export default class ArtApi {
 
     const params = new URLSearchParams({
       hasImages: 'true',
+      openAccess: 'true',
       medium: 'Paintings',
       q: searchQuery,
       offset: String(offset),
