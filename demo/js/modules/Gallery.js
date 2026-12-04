@@ -50,8 +50,13 @@ export default class Gallery {
     this.infoModal = new InfoModal();
     this.loadRequestId = 0;
     this.shareTimer = null;
+    const urlParams = new URLSearchParams(window.location.search);
+    const sharedMuseum = urlParams.get('museum');
+    const sharedId = urlParams.get('id');
+    const hasSharedArtwork = Boolean(sharedId && sharedMuseum && ArtApi.MUSEUMS[sharedMuseum]);
+
     this.state = {
-      museum: 'met',
+      museum: hasSharedArtwork ? sharedMuseum : 'met',
       category: 'all',
       mode: 'random',
       nextIndex: 0,
@@ -124,7 +129,11 @@ export default class Gallery {
     this.renderSearchCatalog(this.state.museum);
     this.updateFavoritesCounter();
     this.bindEvents();
-    this.loadNextArtwork();
+    if (hasSharedArtwork) {
+      this.loadSharedArtwork(sharedMuseum, sharedId);
+    } else {
+      this.loadNextArtwork();
+    }
   }
 
   renderCategoryOptions(museum) {
@@ -622,12 +631,17 @@ export default class Gallery {
     const artist = artwork.isTranslated && artwork.translation?.artist
       ? artwork.translation.artist
       : artwork.artist;
-    const url = artwork.url || window.location.href;
+    const shareUrl = new URL(window.location.href);
+    shareUrl.search = '';
+    shareUrl.hash = '';
+    shareUrl.searchParams.set('museum', artwork.museum);
+    shareUrl.searchParams.set('id', artwork.id);
+    const url = shareUrl.toString();
     const text = `${title} — ${artist}`;
 
     if (navigator.share) {
       try {
-        await navigator.share({ title, text, url });
+        await navigator.share({ title: 'Тихий музей', text, url });
         return;
       } catch (error) {
         if (error.name === 'AbortError') return;
@@ -722,6 +736,34 @@ export default class Gallery {
       this.elements.nextBtn.disabled = false;
       this.state.currentIndex -= 1;
       this.render(this.state.history[this.state.currentIndex]);
+    }
+  }
+
+  async loadSharedArtwork(museum, id) {
+    const requestId = ++this.loadRequestId;
+    this.elements.nextBtn.disabled = true;
+    this.elements.shareBtn.disabled = true;
+    this.elements.translateBtn.disabled = true;
+    this.elements.favoriteBtn.disabled = true;
+    this.elements.image.classList.add('is-loading');
+
+    try {
+      const artwork = await this.api.fetchArtworkById(museum, id);
+      if (requestId !== this.loadRequestId) return;
+
+      await this.preloadImage(artwork.imageWeb);
+      if (requestId !== this.loadRequestId) return;
+
+      this.state.history.push(artwork);
+      this.state.currentIndex = this.state.history.length - 1;
+      this.render(artwork);
+    } catch {
+      if (requestId !== this.loadRequestId) return;
+      this.loadNextArtwork();
+    } finally {
+      if (requestId === this.loadRequestId) {
+        this.elements.nextBtn.disabled = false;
+      }
     }
   }
 

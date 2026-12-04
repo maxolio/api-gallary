@@ -576,4 +576,54 @@ export default class ArtApi {
 
     return this.fetchRandomMetArtwork(categoryId, mode, index + 10, query, artistOnly, nextExcludeIds, attempts + 1);
   }
+
+  async fetchArtworkById(museum, fullId) {
+    const rawId = String(fullId || '').replace(/^(met|cma|smk)-/, '');
+    if (!rawId) {
+      throw new Error('Некорректный ID картины.');
+    }
+
+    if (museum === 'met') {
+      const response = await fetch(`${ArtApi.MET_OBJECT_BASE}${encodeURIComponent(rawId)}`);
+      if (!response.ok) throw new Error(`Ошибка загрузки The Met: ${response.status}`);
+      const item = await response.json();
+      if (!item?.primaryImageSmall && !item?.primaryImage) {
+        throw new Error('У этой картины нет изображения.');
+      }
+      return {
+        ...this.normalizeMet(item),
+        categoryLabel: 'Вся живопись',
+      };
+    }
+
+    if (museum === 'cleveland') {
+      const response = await fetch(`${ArtApi.CLEVELAND_BASE}${encodeURIComponent(rawId)}`);
+      if (!response.ok) throw new Error(`Ошибка загрузки Cleveland: ${response.status}`);
+      const json = await response.json();
+      if (!json?.data?.images?.web?.url) {
+        throw new Error('У этой картины нет изображения.');
+      }
+      return {
+        ...this.normalizeCleveland(json.data),
+        categoryLabel: 'Вся живопись',
+      };
+    }
+
+    if (museum === 'smk') {
+      const params = new URLSearchParams({ object_number: rawId, lang: 'en' });
+      const response = await fetch(`https://api.smk.dk/api/v1/art/?${params}`);
+      if (!response.ok) throw new Error(`Ошибка загрузки SMK: ${response.status}`);
+      const json = await response.json();
+      const item = json?.items?.[0];
+      if (!item?.image_thumbnail) {
+        throw new Error('У этой картины нет изображения.');
+      }
+      return {
+        ...this.normalizeSmk(item),
+        categoryLabel: 'Вся живопись',
+      };
+    }
+
+    throw new Error('Неизвестный музей.');
+  }
 }
