@@ -4,6 +4,11 @@
   gap: 12px;
 }
 
+.controls .btn {
+  min-height: 50px;
+  padding-block: 12px;
+}
+
 .btn {
   font: inherit;
   font-family: var(--font-ui);

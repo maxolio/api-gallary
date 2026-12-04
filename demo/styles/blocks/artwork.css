@@ -2,7 +2,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 3vw, 24px);
+  gap: clamp(12px, 2.2vw, 18px);
 }
 
 .artwork__frame {
@@ -24,9 +24,16 @@
   cursor: zoom-in;
 }
 
+.artwork__status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
 .artwork__status {
-  align-self: center;
-  font: inherit;
+  margin: 0;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -36,18 +43,47 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
   max-width: 100%;
+}
+
+.artwork__status-museum {
+  color: var(--logo-first);
+  font-weight: 500;
+}
+
+.artwork__status-section {
+  color: var(--logo-second);
+  font-weight: 500;
+}
+
+.artwork__mode-btn {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  background-color: var(--accent);
+  color: var(--accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.artwork__status:hover {
-  background-color: var(--btn-hover);
-  color: var(--text);
+.artwork__mode-btn:hover {
+  background-color: var(--accent-hover);
+  color: var(--accent-text);
 }
 
-.artwork__status.is-sequential {
-  background-color: var(--translate-bg);
-  border-color: var(--translate-border);
-  color: var(--translate-text);
-  font-weight: 500;
+.artwork__mode-icon--sequential {
+  display: none;
+}
+
+.artwork__mode-btn.is-sequential .artwork__mode-icon--random {
+  display: none;
+}
+
+.artwork__mode-btn.is-sequential .artwork__mode-icon--sequential {
+  display: block;
 }

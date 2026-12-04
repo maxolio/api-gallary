@@ -27,6 +27,16 @@
   color: var(--text);
 }
 
+.select--museum .select__trigger,
+.select--museum .select__trigger:hover {
+  color: var(--logo-first);
+}
+
+.select--category .select__trigger,
+.select--category .select__trigger:hover {
+  color: var(--logo-second);
+}
+
 .select__trigger:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -100,4 +110,18 @@
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .select {
+    position: static;
+  }
+
+  .select__list,
+  .select--right .select__list {
+    min-width: 0;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
 }

@@ -22,6 +22,14 @@
   transition: background-color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
+.footer__btn--project {
+  color: var(--logo-first);
+}
+
+.footer__btn--museum {
+  color: var(--logo-second);
+}
+
 .footer__btn:hover {
   background-color: var(--btn-hover);
   border-color: var(--text-muted);
@@ -48,11 +56,12 @@
 }
 
 .footer__icon {
-  color: var(--text-muted);
+  color: currentColor;
+  opacity: 0.8;
   flex-shrink: 0;
-  transition: color 0.2s;
+  transition: opacity 0.2s;
 }
 
 .footer__btn:hover .footer__icon {
-  color: var(--text);
+  opacity: 1;
 }

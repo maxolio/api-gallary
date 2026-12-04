@@ -22,7 +22,7 @@ body:has(dialog[open]) {
   max-width: var(--container-width);
   min-height: 100dvh;
   margin: 0 auto;
-  padding: clamp(12px, 3vw, 28px) clamp(10px, 3vw, 24px) clamp(10px, 2.2vw, 16px);
+  padding: clamp(10px, 2vw, 18px) clamp(10px, 3vw, 24px) clamp(10px, 2.2vw, 16px);
   display: flex;
   flex-direction: column;
 }

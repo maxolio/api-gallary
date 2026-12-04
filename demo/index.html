@@ -23,37 +23,7 @@
       <span class="header__logo-first">Тихий</span>
       <span class="header__logo-second">музей</span>
     </h1>
-    <div class="header__actions">
-      <div class="select"
-           data-js="museum-select">
-        <button class="select__trigger"
-                type="button"
-                aria-haspopup="listbox"
-                aria-expanded="false">
-          <span class="select__value">Музей</span>
-          <span class="select__arrow"
-                aria-hidden="true"></span>
-        </button>
-        <ul class="select__list"
-            role="listbox"
-            hidden></ul>
-      </div>
-
-      <div class="select select--right"
-           data-js="category-select">
-        <button class="select__trigger"
-                type="button"
-                aria-haspopup="listbox"
-                aria-expanded="false">
-          <span class="select__value">Раздел</span>
-          <span class="select__arrow"
-                aria-hidden="true"></span>
-        </button>
-        <ul class="select__list"
-            role="listbox"
-            hidden></ul>
-      </div>
-
+    <div class="header__tools">
       <button class="header__favorites-btn"
               type="button"
               data-js="favorites-toggle"
@@ -99,6 +69,50 @@
   </header>
 
   <main class="artwork">
+    <div class="artwork__status-bar">
+      <p class="artwork__status"
+         data-js="artwork-status"
+         aria-live="polite">—</p>
+      <button class="artwork__mode-btn"
+              type="button"
+              data-js="mode-toggle"
+              aria-label="Режим: случайно"
+              aria-pressed="false"
+              title="Режим: случайно (нажмите для показа по порядку)">
+        <svg class="artwork__mode-icon artwork__mode-icon--random"
+             width="15"
+             height="15"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.9"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <polyline points="16 3 21 3 21 8"/>
+          <line x1="4" y1="20" x2="21" y2="3"/>
+          <polyline points="21 16 21 21 16 21"/>
+          <line x1="15" y1="15" x2="21" y2="21"/>
+          <line x1="4" y1="4" x2="9" y2="9"/>
+        </svg>
+        <svg class="artwork__mode-icon artwork__mode-icon--sequential"
+             width="15"
+             height="15"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.9"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <polyline points="17 4 21 8 17 12"/>
+          <line x1="3" y1="8" x2="21" y2="8"/>
+          <polyline points="17 12 21 16 17 20"/>
+          <line x1="3" y1="16" x2="21" y2="16"/>
+        </svg>
+      </button>
+    </div>
+
     <figure class="artwork__frame">
       <img class="artwork__image"
            data-js="artwork-image"
@@ -107,11 +121,81 @@
       >
     </figure>
 
-    <button class="artwork__status"
-            type="button"
-            data-js="artwork-status"
-            aria-live="polite"
-            title="Переключить режим: случайно / по порядку">—</button>
+    <div class="artwork__quick-actions">
+      <button class="btn artwork__share-btn"
+              type="button"
+              data-js="share-btn"
+              aria-label="Поделиться"
+              title="Поделиться">
+        <svg width="17"
+             height="17"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <circle cx="18" cy="5" r="3"/>
+          <circle cx="6" cy="12" r="3"/>
+          <circle cx="18" cy="19" r="3"/>
+          <path d="M8.59 13.51l6.83 3.98"/>
+          <path d="M15.41 6.51l-6.82 3.98"/>
+        </svg>
+      </button>
+
+      <div class="artwork__filters">
+        <div class="select select--museum"
+             data-js="museum-select">
+          <button class="select__trigger"
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded="false">
+            <span class="select__value">Музей</span>
+            <span class="select__arrow"
+                  aria-hidden="true"></span>
+          </button>
+          <ul class="select__list"
+              role="listbox"
+              hidden></ul>
+        </div>
+
+        <div class="select select--right select--category"
+             data-js="category-select">
+          <button class="select__trigger"
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded="false">
+            <span class="select__value">Раздел</span>
+            <span class="select__arrow"
+                  aria-hidden="true"></span>
+          </button>
+          <ul class="select__list"
+              role="listbox"
+              hidden></ul>
+        </div>
+      </div>
+
+      <button class="btn artwork__favorite-btn"
+              type="button"
+              data-js="favorite-btn"
+              aria-label="В избранное"
+              aria-pressed="false"
+              title="В избранное">
+        <svg class="artwork__favorite-icon"
+             width="17"
+             height="17"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+      </button>
+    </div>
 
     <nav class="controls"
          aria-label="Навигация по картинам">
@@ -159,44 +243,6 @@
         </svg>
       </a>
       <div class="artwork__actions">
-        <button class="btn artwork__share-btn"
-                type="button"
-                data-js="share-btn">
-          <svg width="14"
-               height="14"
-               viewBox="0 0 24 24"
-               fill="none"
-               stroke="currentColor"
-               stroke-width="1.8"
-               stroke-linecap="round"
-               stroke-linejoin="round"
-               aria-hidden="true">
-            <circle cx="18" cy="5" r="3"/>
-            <circle cx="6" cy="12" r="3"/>
-            <circle cx="18" cy="19" r="3"/>
-            <path d="M8.59 13.51l6.83 3.98"/>
-            <path d="M15.41 6.51l-6.82 3.98"/>
-          </svg>
-          <span data-js="share-label">Поделиться</span>
-        </button>
-        <button class="btn artwork__favorite-btn"
-                type="button"
-                data-js="favorite-btn"
-                aria-pressed="false">
-          <svg class="artwork__favorite-icon"
-               width="14"
-               height="14"
-               viewBox="0 0 24 24"
-               fill="none"
-               stroke="currentColor"
-               stroke-width="1.8"
-               stroke-linecap="round"
-               stroke-linejoin="round"
-               aria-hidden="true">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-          </svg>
-          <span data-js="favorite-label">В избранное</span>
-        </button>
         <button class="btn artwork__translate-btn"
                 type="button"
                 data-js="translate-btn">Перевести / RU</button>
@@ -205,7 +251,7 @@
   </main>
 
   <footer class="footer">
-    <button class="btn footer__btn"
+    <button class="btn footer__btn footer__btn--project"
             type="button"
             data-js="about-project-btn">
       <svg class="footer__icon"
@@ -228,7 +274,7 @@
             type="button"
             data-js="theme-toggle"
             aria-label="Сменить тему оформления"></button>
-    <button class="btn footer__btn"
+    <button class="btn footer__btn footer__btn--museum"
             type="button"
             data-js="about-museum-btn">
       <svg class="footer__icon"

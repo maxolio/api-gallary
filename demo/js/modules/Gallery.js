@@ -24,12 +24,11 @@ export default class Gallery {
     favoritesClose: '[data-js="favorites-close"]',
     favoritesList: '[data-js="favorites-list"]',
     shareBtn: '[data-js="share-btn"]',
-    shareLabel: '[data-js="share-label"]',
     favoriteBtn: '[data-js="favorite-btn"]',
-    favoriteLabel: '[data-js="favorite-label"]',
     translateBtn: '[data-js="translate-btn"]',
     image: '[data-js="artwork-image"]',
     status: '[data-js="artwork-status"]',
+    modeToggle: '[data-js="mode-toggle"]',
     badge: '[data-js="artwork-badge"]',
     title: '[data-js="artwork-title"]',
     artist: '[data-js="artwork-artist"]',
@@ -79,12 +78,11 @@ export default class Gallery {
       favoritesClose: document.querySelector(this.selectors.favoritesClose),
       favoritesList: document.querySelector(this.selectors.favoritesList),
       shareBtn: document.querySelector(this.selectors.shareBtn),
-      shareLabel: document.querySelector(this.selectors.shareLabel),
       favoriteBtn: document.querySelector(this.selectors.favoriteBtn),
-      favoriteLabel: document.querySelector(this.selectors.favoriteLabel),
       translateBtn: document.querySelector(this.selectors.translateBtn),
       image: document.querySelector(this.selectors.image),
       status: document.querySelector(this.selectors.status),
+      modeToggle: document.querySelector(this.selectors.modeToggle),
       badge: document.querySelector(this.selectors.badge),
       title: document.querySelector(this.selectors.title),
       artist: document.querySelector(this.selectors.artist),
@@ -199,7 +197,7 @@ export default class Gallery {
   bindEvents() {
     this.elements.prevBtn.addEventListener('click', () => this.showPrevArtwork());
     this.elements.nextBtn.addEventListener('click', () => this.loadNextArtwork());
-    this.elements.status.addEventListener('click', () => this.toggleMode());
+    this.elements.modeToggle.addEventListener('click', () => this.toggleMode());
     this.elements.shareBtn.addEventListener('click', () => this.shareCurrentArtwork());
     this.elements.favoriteBtn.addEventListener('click', () => this.toggleFavoriteCurrentArtwork());
     this.elements.translateBtn.addEventListener('click', () => this.toggleTranslation());
@@ -363,11 +361,39 @@ export default class Gallery {
       ? `«${artwork.queryLabel}»`
       : artwork.categoryLabel;
 
-    this.elements.status.textContent = [museumName, sectionLabel, counter]
-      .filter(Boolean)
-      .join(' · ');
-    this.elements.status.classList.toggle('is-sequential', isSequential);
-    this.elements.status.title = isSequential
+    const parts = [];
+    if (museumName) {
+      const museumEl = document.createElement('span');
+      museumEl.className = 'artwork__status-museum';
+      museumEl.textContent = museumName;
+      parts.push(museumEl);
+    }
+    if (sectionLabel) {
+      const sectionEl = document.createElement('span');
+      sectionEl.className = 'artwork__status-section';
+      sectionEl.textContent = sectionLabel;
+      parts.push(sectionEl);
+    }
+    if (counter) {
+      parts.push(document.createTextNode(counter));
+    }
+
+    const fragment = document.createDocumentFragment();
+    parts.forEach((node, index) => {
+      if (index > 0) {
+        fragment.appendChild(document.createTextNode(' · '));
+      }
+      fragment.appendChild(node);
+    });
+
+    this.elements.status.replaceChildren(fragment);
+    this.elements.modeToggle.classList.toggle('is-sequential', isSequential);
+    this.elements.modeToggle.setAttribute('aria-pressed', String(isSequential));
+    this.elements.modeToggle.setAttribute(
+      'aria-label',
+      isSequential ? 'Режим: по порядку' : 'Режим: случайно',
+    );
+    this.elements.modeToggle.title = isSequential
       ? 'Режим: по порядку (нажмите для случайного показа)'
       : 'Режим: случайно (нажмите для показа по порядку)';
   }
@@ -455,9 +481,11 @@ export default class Gallery {
 
   updateFavoriteButton(artwork) {
     const isSaved = this.favorites.has(artwork?.id);
+    const label = isSaved ? 'Убрать из избранного' : 'В избранное';
     this.elements.favoriteBtn.classList.toggle('is-active', isSaved);
     this.elements.favoriteBtn.setAttribute('aria-pressed', String(isSaved));
-    this.elements.favoriteLabel.textContent = isSaved ? 'В избранном' : 'В избранное';
+    this.elements.favoriteBtn.setAttribute('aria-label', label);
+    this.elements.favoriteBtn.title = label;
   }
 
   toggleFavoriteCurrentArtwork() {
@@ -607,10 +635,14 @@ export default class Gallery {
 
     try {
       await navigator.clipboard.writeText(`${text}\n${url}`);
-      this.elements.shareLabel.textContent = 'Скопировано ✓';
+      this.elements.shareBtn.classList.add('is-copied');
+      this.elements.shareBtn.setAttribute('aria-label', 'Ссылка скопирована');
+      this.elements.shareBtn.title = 'Ссылка скопирована';
       clearTimeout(this.shareTimer);
       this.shareTimer = setTimeout(() => {
-        this.elements.shareLabel.textContent = 'Поделиться';
+        this.elements.shareBtn.classList.remove('is-copied');
+        this.elements.shareBtn.setAttribute('aria-label', 'Поделиться');
+        this.elements.shareBtn.title = 'Поделиться';
       }, 2000);
     } catch (error) {
       console.error('Ошибка копирования:', error);
