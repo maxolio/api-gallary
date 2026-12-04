@@ -25,6 +25,45 @@ export function prefetchImage(url) {
 }
 
 /**
+ * Честное перемешивание массива алгоритмом Фишера — Йетса (возвращает копию).
+ */
+export function shuffleArray(items) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const offsetDecks = new Map();
+const lastArtistByKey = new Map();
+
+/**
+ * «Колода страниц» (Fisher-Yates): выдаёт случайный offset без повторов страниц до конца колоды.
+ */
+export function nextRandomOffset(deckKey, total, pageSize = 10, maxDecks = 10) {
+  const maxOffset = Math.max(0, total - pageSize);
+  if (maxOffset === 0) return 0;
+
+  let deck = offsetDecks.get(deckKey);
+  if (!deck || deck.length === 0) {
+    const pageCount = Math.max(1, Math.ceil(total / pageSize));
+    const pages = Array.from({ length: pageCount }, (_, i) => i);
+    deck = shuffleArray(pages);
+    if (offsetDecks.has(deckKey)) offsetDecks.delete(deckKey);
+    offsetDecks.set(deckKey, deck);
+    while (offsetDecks.size > maxDecks) {
+      const oldest = offsetDecks.keys().next().value;
+      offsetDecks.delete(oldest);
+    }
+  }
+
+  const page = deck.pop();
+  return Math.min(maxOffset, page * pageSize);
+}
+
+/**
  * Сохраняет буфер страницы с ограничением числа ключей (FIFO), чтобы память не росла в долгой сессии.
  */
 export function setBuffer(buffer, key, items, maxKeys = 3) {
@@ -55,6 +94,9 @@ export function scheduleRefill(buffer, refillingKeys, key, threshold, fetchChunk
       const fresh = items.filter((item) => !existingIds.has(item.id));
       if (fresh.length > 0) {
         current.push(...fresh);
+        if (String(key).startsWith('random|')) {
+          current.splice(0, current.length, ...shuffleArray(current));
+        }
       }
     })
     .catch(() => {
@@ -84,12 +126,25 @@ export function takeFromBuffer(buffer, key, mode, index, excludeIds) {
     return next;
   }
 
-  while (queue.length > 0) {
-    const next = queue.shift();
-    if (!excludeIds.has(next.id)) {
-      if (queue[0]?.imageWeb) prefetchImage(queue[0].imageWeb);
-      return next;
+  // Режим random: избегаем повтора того же художника подряд (эффект Spotify Shuffle)
+  const lastArtist = lastArtistByKey.get(key) || '';
+  let pickedIndex = -1;
+
+  for (let i = 0; i < queue.length; i++) {
+    const candidate = queue[i];
+    if (excludeIds.has(candidate.id)) continue;
+    if (pickedIndex === -1) pickedIndex = i;
+    if (!lastArtist || candidate.artist !== lastArtist) {
+      pickedIndex = i;
+      break;
     }
+  }
+
+  if (pickedIndex !== -1) {
+    const [next] = queue.splice(pickedIndex, 1);
+    if (next.artist) lastArtistByKey.set(key, next.artist);
+    if (queue[0]?.imageWeb) prefetchImage(queue[0].imageWeb);
+    return next;
   }
 
   buffer.delete(key);

@@ -1,4 +1,4 @@
-import { stripHtml, getCategoryConfig, prefetchImage, scheduleRefill, setBuffer, takeFromBuffer } from './utils.js';
+import { stripHtml, getCategoryConfig, nextRandomOffset, prefetchImage, scheduleRefill, setBuffer, shuffleArray, takeFromBuffer } from './utils.js';
 
 const SEARCH_BASE = 'https://api.smk.dk/api/v1/art/search/';
 const totalCache = new Map();
@@ -256,7 +256,7 @@ async function fetchPageChunk(category, mode, index, query, artistOnly, excludeI
   const offset =
     mode === 'sequential'
       ? index % total
-      : Math.floor(Math.random() * (maxOffset + 1));
+      : nextRandomOffset(`smk|${categoryId}|${query}|${artistOnly ? '1' : '0'}`, total, 10);
 
   const params = new URLSearchParams({
     keys,
@@ -288,7 +288,7 @@ async function fetchPageChunk(category, mode, index, query, artistOnly, excludeI
   });
 
   if (mode !== 'sequential') {
-    prepared.sort(() => Math.random() - 0.5);
+    prepared.splice(0, prepared.length, ...shuffleArray(prepared));
   }
   return prepared;
 }
@@ -302,7 +302,7 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
         const category = getCategoryConfig(categories, categoryId);
         const remaining = pageBuffer.get(bufferKey)?.length || 0;
         const nextIndex = index + remaining + 1;
-        scheduleRefill(pageBuffer, refillingKeys, bufferKey, 3, () =>
+        scheduleRefill(pageBuffer, refillingKeys, bufferKey, 9, () =>
           fetchPageChunk(category, mode, nextIndex, query, artistOnly, excludeIds, buffered.total)
         );
       }
@@ -360,7 +360,7 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
   const offset =
     mode === 'sequential'
       ? index % total
-      : Math.floor(Math.random() * (maxOffset + 1));
+      : nextRandomOffset(`smk|${categoryId}|${query}|${artistOnly ? '1' : '0'}`, total, 10);
 
   const params = new URLSearchParams({
     keys,
@@ -403,7 +403,7 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
   });
 
   if (mode !== 'sequential') {
-    prepared.sort(() => Math.random() - 0.5);
+    prepared.splice(0, prepared.length, ...shuffleArray(prepared));
   }
 
   const [chosen, ...rest] = prepared;

@@ -1,4 +1,4 @@
-import { getCategoryConfig, prefetchImage, setBuffer, takeFromBuffer } from './utils.js';
+import { getCategoryConfig, prefetchImage, setBuffer, shuffleArray, takeFromBuffer } from './utils.js';
 
 const SEARCH_BASE = 'https://data.rijksmuseum.nl/search/collection';
 const OBJECT_BASE = 'https://data.rijksmuseum.nl/';
@@ -233,6 +233,37 @@ async function fetchObject(rawId, isHighlight = false) {
   return artwork;
 }
 
+function expandIdPool(entry, maxPages = 8) {
+  if (!entry || !entry.nextUrl || entry.loadingMore) return;
+  entry.loadingMore = true;
+
+  (async () => {
+    let pagesLoaded = 0;
+    try {
+      while (entry.nextUrl && pagesLoaded < maxPages) {
+        const res = await fetch(entry.nextUrl);
+        if (!res.ok) break;
+        const data = await res.json();
+        const moreIds = (data.orderedItems || []).map((item) => extractRawId(item.id)).filter(Boolean);
+        if (moreIds.length === 0) {
+          entry.nextUrl = '';
+          break;
+        }
+        const existing = new Set(entry.ids);
+        for (const id of moreIds) {
+          if (!existing.has(id)) entry.ids.push(id);
+        }
+        entry.nextUrl = data.next?.id || '';
+        pagesLoaded++;
+      }
+    } catch {
+      // Фоновая подгрузка страниц ID не должна ломать UI
+    } finally {
+      entry.loadingMore = false;
+    }
+  })();
+}
+
 async function fetchIdsForQuery(categoryId, query, artistOnly) {
   const cacheKey = `${categoryId}|${query}|${artistOnly ? '1' : '0'}`;
   if (idListCache.has(cacheKey)) {
@@ -283,6 +314,7 @@ async function fetchIdsForQuery(categoryId, query, artistOnly) {
   const data = await res.json();
   let ids = (data.orderedItems || []).map((item) => extractRawId(item.id)).filter(Boolean);
   let total = data.partOf?.totalItems || ids.length;
+  let nextUrl = data.next?.id || '';
 
   // Если по description ничего не нашлось — пробуем поиск по title
   if (ids.length === 0 && trimmedQuery && !artistOnly) {
@@ -296,11 +328,15 @@ async function fetchIdsForQuery(categoryId, query, artistOnly) {
       const fbData = await fbRes.json();
       ids = (fbData.orderedItems || []).map((item) => extractRawId(item.id)).filter(Boolean);
       total = fbData.partOf?.totalItems || ids.length;
+      nextUrl = fbData.next?.id || '';
     }
   }
 
-  const result = { ids, total: total || ids.length, isHighlight: false };
+  const result = { ids, total: total || ids.length, nextUrl, isHighlight: false, loadingMore: false };
   idListCache.set(cacheKey, result);
+  if (nextUrl) {
+    expandIdPool(result, 8);
+  }
   return result;
 }
 
@@ -315,7 +351,11 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
     throw new Error('Не удалось найти картину с изображением в Rijksmuseum. Попробуйте ещё раз.');
   }
 
-  const { ids, total, isHighlight } = await fetchIdsForQuery(categoryId, query, artistOnly);
+  const entry = await fetchIdsForQuery(categoryId, query, artistOnly);
+  const { ids, total, isHighlight } = entry;
+  if (entry.nextUrl && !entry.loadingMore && ids.length < 5000) {
+    expandIdPool(entry, 6);
+  }
   if (ids.length === 0) {
     throw new Error(query ? `По запросу «${query}» ничего не найдено.` : 'В этой категории не найдено картин.');
   }
@@ -338,11 +378,7 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
       return fetchRandom(categoryId, mode, index, query, artistOnly, excludeIds, attempts + 1);
     }
 
-    const pool = [...available];
-    for (let i = 0; i < Math.min(batchSize, pool.length); i++) {
-      const pickIdx = Math.floor(Math.random() * pool.length);
-      candidateIds.push(pool.splice(pickIdx, 1)[0]);
-    }
+    candidateIds = shuffleArray(available).slice(0, batchSize);
   }
 
   const categoryLabel = query.trim() ? '' : getCategoryConfig(categories, categoryId).label;

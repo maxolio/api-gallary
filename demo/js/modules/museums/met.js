@@ -1,4 +1,4 @@
-import { getCategoryConfig, prefetchImage, setBuffer, takeFromBuffer } from './utils.js';
+import { getCategoryConfig, nextRandomOffset, prefetchImage, setBuffer, shuffleArray, takeFromBuffer } from './utils.js';
 
 const SEARCH_BASE = 'https://collectionapi.metmuseum.org/public/collection/v1.1/search';
 const OBJECT_BASE = 'https://collectionapi.metmuseum.org/public/collection/v1/objects/';
@@ -250,7 +250,7 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
   const offset =
     mode === 'sequential'
       ? index % total
-      : Math.floor(Math.random() * (maxOffset + 1));
+      : nextRandomOffset(`met|${categoryId}|${query}|${artistOnly ? '1' : '0'}`, total, 10);
 
   const params = new URLSearchParams({
     hasImages: 'true',
@@ -294,7 +294,7 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
   const candidates =
     mode === 'sequential'
       ? availableIds
-      : [...availableIds].sort(() => Math.random() - 0.5);
+      : shuffleArray(availableIds);
 
   const nextExcludeIds = new Set(excludeIds);
   const batchSize = mode === 'sequential' ? 1 : 5;

@@ -1,4 +1,4 @@
-import { stripHtml, getCategoryConfig, prefetchImage, scheduleRefill, setBuffer, takeFromBuffer } from './utils.js';
+import { stripHtml, getCategoryConfig, nextRandomOffset, prefetchImage, scheduleRefill, setBuffer, shuffleArray, takeFromBuffer } from './utils.js';
 
 const BASE_URL = 'https://openaccess-api.clevelandart.org/api/artworks/';
 const totalCache = new Map();
@@ -188,7 +188,7 @@ async function fetchPageChunk(category, mode, index, query, artistOnly, excludeI
   const skip =
     mode === 'sequential'
       ? index % total
-      : Math.floor(Math.random() * (maxSkip + 1));
+      : nextRandomOffset(`cma|${categoryId}|${query}|${artistOnly ? '1' : '0'}`, total, 10);
 
   const params = new URLSearchParams({
     has_image: '1',
@@ -226,7 +226,7 @@ async function fetchPageChunk(category, mode, index, query, artistOnly, excludeI
   });
 
   if (mode !== 'sequential') {
-    prepared.sort(() => Math.random() - 0.5);
+    prepared.splice(0, prepared.length, ...shuffleArray(prepared));
   }
   return prepared;
 }
@@ -240,7 +240,7 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
         const category = getCategoryConfig(categories, categoryId);
         const remaining = pageBuffer.get(bufferKey)?.length || 0;
         const nextIndex = index + remaining + 1;
-        scheduleRefill(pageBuffer, refillingKeys, bufferKey, 3, () =>
+        scheduleRefill(pageBuffer, refillingKeys, bufferKey, 9, () =>
           fetchPageChunk(category, mode, nextIndex, query, artistOnly, excludeIds, buffered.total)
         );
       }
@@ -282,7 +282,7 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
   const skip =
     mode === 'sequential'
       ? index % total
-      : Math.floor(Math.random() * (maxSkip + 1));
+      : nextRandomOffset(`cma|${categoryId}|${query}|${artistOnly ? '1' : '0'}`, total, 10);
 
   const params = new URLSearchParams({
     has_image: '1',
@@ -331,7 +331,7 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
   });
 
   if (mode !== 'sequential') {
-    prepared.sort(() => Math.random() - 0.5);
+    prepared.splice(0, prepared.length, ...shuffleArray(prepared));
   }
 
   const [chosen, ...rest] = prepared;
