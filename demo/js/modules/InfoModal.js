@@ -4,7 +4,7 @@ const INFO_CONTENT = {
     titleSecond: '«Музей в кармане»',
     facts: [
       { label: 'Формат', value: 'Карманная цифровая галерея' },
-      { label: 'Собрание', value: '5 музеев мира, более 29 000 картин' },
+      { label: 'Собрание', value: '6 музеев мира, более 32 000 картин' },
       { label: 'Лицензия', value: 'Открытые архивы (Open Access, CC0)' },
       { label: 'Возможности', value: 'Поиск, избранное, зум и перевод (RU)' },
     ],
@@ -117,6 +117,27 @@ const INFO_CONTENT = {
     link: {
       text: 'Официальный сайт Japan Search ↗',
       url: 'https://jpsearch.go.jp/',
+    },
+  },
+  nga: {
+    titleFirst: 'National Gallery of Art',
+    titleSecond: '(Вашингтон)',
+    facts: [
+      { label: 'Город', value: 'Вашингтон, округ Колумбия, США' },
+      { label: 'Основан', value: '1937 год (открыт в 1941-м)' },
+      { label: 'Вход', value: 'Всегда бесплатный' },
+      { label: 'Живопись в архиве', value: '2 934 картины в Open Access (CC0)' },
+      { label: 'Охват', value: 'Европа и Америка — от Ренессанса до XX века' },
+      { label: 'Главные имена', value: 'Леонардо да Винчи, Моне, Ван Гог, Вермеер, Рембрандт, Боттичелли' },
+    ],
+    paragraphs: [
+      'Национальная галерея искусства в Вашингтоне — один из главных художественных музеев США с бесплатным входом для всех посетителей. В её собрании хранится единственная в Америке картина Леонардо да Винчи («Портрет Джиневры де Бенчи»).',
+      'Музей публикует открытую коллекцию изображений под лицензией CC0 в высоком разрешении IIIF — без ограничений на просмотр и скачивание.',
+      'Особенно богаты залы итальянского Ренессанса, голландского XVII века (Рембрандт, Вермеер), французского импрессионизма (Моне, Дега, Ренуар) и американской живописи.',
+    ],
+    link: {
+      text: 'Официальный сайт NGA ↗',
+      url: 'https://www.nga.gov/',
     },
   },
 };
@@ -244,7 +265,7 @@ export default class InfoModal {
 
       this.titleEl.replaceChildren(firstEl, document.createTextNode(' '), secondEl);
 
-      ['met', 'cleveland', 'smk', 'rijks', 'japan'].forEach((museumKey) => {
+      ['met', 'cleveland', 'nga', 'smk', 'rijks', 'japan'].forEach((museumKey) => {
         const data = INFO_CONTENT[museumKey];
         if (!data) return;
 

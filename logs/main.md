@@ -1,5 +1,14 @@
 # Worklog — Main
 
+## 2026-12-05 — Подключение 6-го музея: National Gallery of Art (США, CC0)
+- **Сделано:**
+  - Проведена разведка NGA: live REST Search API отсутствует, но официальный датасет `NationalGalleryOfArt/opendata` (CC0) + IIIF `api.nga.gov/iiif` отдают картинки с `Access-Control-Allow-Origin: *`.
+  - Собран компактный локальный индекс `demo/data/nga-paintings.json` (2 934 картины живописи строго `openaccess = 1`, `583 КБ` gzip) с описаниями из `assistivetext`.
+  - Создан адаптер `demo/js/modules/museums/nga.js` (ленивая загрузка JSON, 7 категорий по эпохам + 302 шедевра, поиск по художникам и жанрам, Fisher-Yates с анти-повтором художника, `prefetchImage`, `fetchById`).
+  - Подключён во все 4 модуля (`ArtApi.js`, `SearchCatalog.js`, `Gallery.js`, `InfoModal.js`), обновлён `ARCHITECTURE.md`, проверено в браузере (исправлены `count` категорий, путь `DATA_URL` и точные имена художников в базе NGA).
+- **Файлы:** `demo/data/nga-paintings.json`, `demo/js/modules/museums/nga.js`, `demo/js/modules/{ArtApi,SearchCatalog,Gallery,InfoModal}.js`, `ARCHITECTURE.md`.
+- **Дальше:** подготовка PWA → TWA под Android (RuStore / Google Play) и продумывание модели Pro навсегда.
+
 ## 2026-12-04 — Ребрендинг «Музей в кармане», полировка UI, «Шедевры» и модульная архитектура музеев
 - **Сделано:**
   - Переименовали приложение в **«Музей в кармане»** (`index.html`, `manifest.webmanifest`, `Gallery.js`, `InfoModal.js`), логотип раскрашен на `Музей` + `в кармане`.

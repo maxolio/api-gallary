@@ -123,6 +123,7 @@ export default class Gallery {
     this.museumCountries = {
       met: 'США',
       cleveland: 'США',
+      nga: 'США',
       smk: 'Дания',
       rijks: 'Нидерланды',
       japan: 'Япония',

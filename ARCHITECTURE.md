@@ -13,6 +13,7 @@
   - `smk.js` — Statens Museum for Kunst, Дания (`[public_domain:true]`).
   - `rijks.js` — Rijksmuseum, Амстердам (`data.rijksmuseum.nl` Search API + `edm-framed` JSON-LD + IIIF `iiif.micr.io`, строго Public Domain / `CC0`).
   - `japan.js` — Japan Search, Япония (`jpsearch.go.jp/api/item/search/jps-cross`, источники `apmoa_mapps` и IIIF `ukansai`, строго Public Domain Mark 1.0 / `CC0`).
+  - `nga.js` — National Gallery of Art, Вашингтон (локальный индекс `demo/data/nga-paintings.json` из официального CC0-датасета `NationalGalleryOfArt/opendata` + IIIF `api.nga.gov/iiif`, 2 934 картины, строго `openaccess = 1`).
 - `modules/SearchCatalog.js` — собирает `SEARCH_CATALOG` напрямую из модулей музеев.
 - `modules/TranslatorApi.js` — переводчик (Google Translate `client=gtx`, фолбэк на MyMemory) + кэш в `localStorage`.
 - `modules/ArtworkModal.js` — нативная `<dialog>`-модалка с зумом (`+`/`−`, колесо, pinch-to-zoom), перетаскиванием, скачиванием (`CC0`) и адаптивным фоном (`--modal-backdrop` через offscreen `<canvas>`).
@@ -22,7 +23,7 @@
 - `modules/ThemeSwitcher.js` — переключение 4 тем (`light`, `parchment`, `dark`, `espresso`).
 
 ## 2. Ключевая логика и инварианты
-- **Лицензии (`CC0` only):** все 5 музеев отдают только Public Domain (`CC0` / `PDM`) — безопасно для публикации в Google Play / RuStore.
+- **Лицензии (`CC0` only):** все 6 музеев отдают только Public Domain (`CC0` / `PDM`) — безопасно для публикации в Google Play / RuStore.
 - **Защита от гонки запросов:** `Gallery.loadRequestId` инкрементируется при каждом новом запросе/переходе «Назад»/открытии из избранного; устаревшие ответы отбрасываются.
 - **Режимы показа (`random` / `sequential`) и `excludeIds`:**
   - В `random` уже показанные ID передаются в `excludeIds`, чтобы не повторяться.
@@ -40,6 +41,9 @@
 - **Service Worker (`sw.js`):** кэширует только локальную статику, внешние домены (API музеев, переводчик) пропускаются напрямую в сеть.
 
 ## 3. Реестр важных фиксов
+- **2026-12-05 — Подключение National Gallery of Art (`nga.js`, `demo/data/nga-paintings.json`, `ArtApi.js`, `SearchCatalog.js`, `Gallery.js`, `InfoModal.js`):**
+  - *Добавлено:* 6-й музей `National Gallery of Art` (Вашингтон, США). Так как у NGA нет live REST Search API, собран компактный индекс `demo/data/nga-paintings.json` (2 934 картины живописи строго `openaccess = 1` / CC0, `583 КБ` gzip) из официального репозитория `NationalGalleryOfArt/opendata`, а картинки грузятся напрямую через IIIF `api.nga.gov/iiif` (`Access-Control-Allow-Origin: *`).
+  - *Исправлено в ходе проверки:* добавлены точные `count` для всех 7 категорий (эпохи + 302 шедевра), поправлен относительный путь `DATA_URL` (`../../../data/nga-paintings.json`), приведены к реальным именам в базе NGA `Auguste Renoir`, `Paul Cezanne`, `Edouard Manet`, `Joseph Mallord William Turner`, `Francisco Goya`.
 - **2026-12-04 — Подключение Japan Search (`japan.js`, `ArtApi.js`, `SearchCatalog.js`, `Gallery.js`, `InfoModal.js`):**
   - *Добавлено:* 5-й музей `Japan Search` (Япония) через открытый API `jpsearch.go.jp` без ключа (`Access-Control-Allow-Origin: *`). Подключены источники `apmoa_mapps` (Музей искусств Айти, 716 картин) и `ukansai` (IIIF-архив Университета Кансай, 634 картины с апскейлом `/full/1200,/` и `/full/full/`). Источник `tokyomuseumcolection` исключён из-за `403` на картинках.
 - **2026-12-04 — Улучшение рандомайзера (`utils.js`, все 4 музея):**
