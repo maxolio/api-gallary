@@ -5,28 +5,25 @@
 - **Формат в паре:** `demo/` — основная развиваемая версия (задеплоена на GitHub Pages, репозиторий оставляем публичным); `my/` — тренировочная копия базы (**не редактировать `my/` без прямого запроса**).
 - **Стиль кода в `demo/`:** БЭМ-классы, `data-js="..."` селекторы для JS, атрибут `class` всегда первый, `<script type="module">` в `<head>`.
 - **Документация и логи:** паспорт проекта в `AGENTS.md`, живой справочник архитектуры и чек-лист музеев в `ARCHITECTURE.md`, прогресс в `logs/main.md`.
+- **Локальные секреты:** файл `SECRETS-local.md` (добавлен в `.gitignore`, **не коммитить!**) — там сохранены доступы, `auth-token` и проверенная схема GraphQL для **Paris Musées**.
 
 ## 2. Что уже сделано и запушено в `main`
-- **4 независимых музея строго `CC0` / Public Domain (`demo/js/modules/museums/`):**
-  - `met.js` (The Met, США), `cleveland.js` (Cleveland, США), `smk.js` (SMK, Дания), **`rijks.js` (Rijksmuseum, Нидерланды — добавлен в этой сессии)**.
-  - **Rijksmuseum:** открытый `data.rijksmuseum.nl` без ключа + профиль `edm-framed` (1 запрос на картину) + IIIF `iiif.micr.io` (`1200px` / `max`), жёсткий фильтр `edmRights` (`Public Domain Mark 1.0`), фоновая подгрузка страниц ID по `pageToken` (`expandIdPool`), вывод годов жизни автора, кураторского описания и очищенного провенанса.
-- **Улучшенный рандомайзер во всех 4 музеях (`utils.js` + адаптеры):**
-  - Честный **Fisher-Yates** (`shuffleArray`) вместо смещённого `.sort(() => Math.random() - 0.5)`.
-  - **«Колода страниц»** (`nextRandomOffset`, FIFO до 10 колод) — 0 повторов страниц до конца колоды.
-  - **Анти-повтор художника** в `takeFromBuffer` (лайт-версия Spotify Shuffle) + перемешивание буфера при фоновом рефилле (`threshold = 9` в Cleveland и SMK).
-- **UI, навигация и шаринг:**
-  - Во всех 4 музеях в конец списка категорий добавлена **`★ Шедевры коллекции`** (`highlights`).
-  - В `Gallery.changeCategory()` добавлен автоматический сброс активного поиска при выборе категории.
-  - В `demo/index.html` добавлены **Open Graph и Twitter Card** мета-теги (`og:image` → `icon-512.png`) для превью ссылок в Telegram и WhatsApp.
-  - В `ARCHITECTURE.md` зафиксирован подробный **чек-лист добавления нового музея (`CC0`)**.
+- **5 независимых музеев строго `CC0` / Public Domain (`demo/js/modules/museums/`):**
+  - `met.js` (The Met, США), `cleveland.js` (Cleveland, США), `smk.js` (SMK, Дания), `rijks.js` (Rijksmuseum, Нидерланды), **`japan.js` (Japan Search, Япония — добавлен в этой сессии)**.
+  - **Japan Search (`japan.js`):** открытый `jpsearch.go.jp/api/item/search/jps-cross` без ключа (`CORS: *`), 2 проверенных источника с `Public Domain Mark 1.0` и `CORS: *` на картинках — **Музей искусств Айти** (`apmoa_mapps`, 716 картин) и **Архив Кансай** (`ukansai`, 634 картины на IIIF с апскейлом до `1200px` / `full`, пропуском `manifest.json`). Источник `tokyomuseumcolection` исключён из-за `403`.
+- **Разведка Paris Musées (Франция):**
+  - Получен бесплатный `auth-token`, проверена схема GraphQL (`Peinture`, `tid=330958`, 7 516 картин, строгий CC0 по `publicUrl != null`), ID всех музеев Парижа.
+  - Из браузера напрямую блокируется на CORS preflight (`auth-token` не включён в `Access-Control-Allow-Headers`), поэтому временно откатили до поднятия лёгкого воркера; всё записано в `SECRETS-local.md`.
+- **Улучшенный рандомайзер во всех 5 музеях (`utils.js` + адаптеры):**
+  - Честный Fisher-Yates (`shuffleArray`), «колода страниц» (`nextRandomOffset`), анти-повтор художника (`takeFromBuffer`), фоновый рефилл (`scheduleRefill`) и `prefetchImage`.
+- **UI, навигация и шаринг:** `★ Шедевры коллекции` во всех музеях, автосброс поиска при выборе категории, Open Graph / Twitter Card мета-теги.
 
 ## 3. Ближайшие задачи (в новом чате)
+- **Лёгкий серверный воркер (Cloudflare Workers / Яндекс Облако) — решает сразу 3 задачи:**
+  1. Подключить **Paris Musées (Франция)** (14 музеев Парижа, схема и токен уже в `SECRETS-local.md`).
+  2. Подключить **Te Papa (Новая Зеландия)** и **Art Institute of Chicago (США)** (спрятав ключи и обойдя CORS/Cloudflare).
+  3. Сделать лёгкий бэкенд активации **Freemium / оплаты (Робокасса / ЮKassa)** для Android-приложения.
 - **Приложение (PWA → TWA под Android: RuStore / Google Play):**
-  - Продумать и реализовать Freemium-механику + оплату для РФ (Робокасса / ЮKassa + лёгкий воркер для активации).
   - Проверить PWA-манифест/иконки и подготовить сборку TWA (PWABuilder / Bubblewrap).
-- **Следующие музеи CC0 (по чек-листу из `ARCHITECTURE.md`):**
-  1. **National Gallery of Art (Вашингтон)** — Да Винчи, Моне, Ван Гог, Вермеер; 100% CC0 + IIIF без ключа.
-  2. **Paris Musées (Париж)** — французская живопись в CC0 (бесплатный ключ).
-  3. **Harvard Art Museums (США)** — большая коллекция, REST API (бесплатный ключ).
-  4. **Art Institute of Chicago (США)** — нужен лёгкий прокси/воркер из-за Cloudflare.
+- **Альтернативные музеи без ключа и воркера:** National Gallery of Art (США), Nationalmuseum (Швеция), V&A (Великобритания), National Palace Museum (Тайвань / китайская живопись).
 - **Учебная практика в `my/`** (только по прямому запросу пользователя).
