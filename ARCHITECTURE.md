@@ -21,7 +21,7 @@
 - `modules/InfoModal.js` — окна «О проекте» и «Музеи галереи» (единое окно для всех музеев) + установка PWA.
 - `modules/CustomSelect.js` — кастомный селект (открывается вверх по центру, фиксированная ширина триггера).
 - `modules/FavoritesStore.js` — хранилище избранного в `localStorage`.
-- `modules/ThemeSwitcher.js` — переключение 4 тем (`light`, `parchment`, `dark`, `espresso`).
+- `modules/ThemeSwitcher.js` — переключение 7 тем (`light`, `sepia`, `stone`, `sage`, `slate`, `espresso`, `dark`).
 
 ## 2. Ключевая логика и инварианты
 - **Лицензии (`CC0` only):** все 7 музеев отдают только Public Domain (`CC0` / `PDM`) — безопасно для публикации в Google Play / RuStore.
