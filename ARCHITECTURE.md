@@ -42,6 +42,9 @@
 - **Service Worker (`sw.js`):** кэширует только локальную статику, внешние домены (API музеев, переводчик) пропускаются напрямую в сеть.
 
 ## 3. Реестр важных фиксов
+- **2026-12-05 — Фикс фонового рефилла рандомайзера (`cleveland.js`, `smk.js`) и 3 промежуточные темы (`variables.css`, `ThemeSwitcher.js`):**
+  - *Причина:* в `fetchPageChunk` использовалась несуществующая `categoryId` вместо `category.id`, из-за чего фоновая дозагрузка падала с `ReferenceError` и буфер показывал по 10 соседних картин из одной страницы.
+  - *Фикс:* заменено на `category.id` в `cleveland.js` и `smk.js`. Также добавлены 3 промежуточные темы (`stone`, `sage`, `slate`), всего 7 тем.
 - **2026-12-05 — Подключение Minneapolis Institute of Art (`mia.js`, `ArtApi.js`, `SearchCatalog.js`, `Gallery.js`, `InfoModal.js`):**
   - *Добавлено:* 7-й музей `Minneapolis Institute of Art` (США) через открытый Elasticsearch API `search.artsmia.org` без ключа (`Access-Control-Allow-Origin: *`). Строго `rights_type:"Public Domain"` (2 591 картина: сильный блок Азии — Япония 1 326, Китай 380, Индия 102 — + Европа 524 и Америки 186; «★ Шедевры коллекции» через `room:G*` — 503 картины в залах).
   - *Исправлено в ходе проверки:* добавлена проверка доступности картинок через `new Image()` (`probeImage` + `brokenImageIds`), чтобы отсеивать редкие новые поступления с `403` на `1.api.artsmia.org` без CORS-ошибок браузера.

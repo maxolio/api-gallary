@@ -256,7 +256,7 @@ async function fetchPageChunk(category, mode, index, query, artistOnly, excludeI
   const offset =
     mode === 'sequential'
       ? index % total
-      : nextRandomOffset(`smk|${categoryId}|${query}|${artistOnly ? '1' : '0'}`, total, 10);
+      : nextRandomOffset(`smk|${category.id}|${query}|${artistOnly ? '1' : '0'}`, total, 10);
 
   const params = new URLSearchParams({
     keys,
@@ -360,7 +360,7 @@ async function fetchRandom(categoryId, mode, index, query, artistOnly, excludeId
   const offset =
     mode === 'sequential'
       ? index % total
-      : nextRandomOffset(`smk|${categoryId}|${query}|${artistOnly ? '1' : '0'}`, total, 10);
+      : nextRandomOffset(`smk|${category.id}|${query}|${artistOnly ? '1' : '0'}`, total, 10);
 
   const params = new URLSearchParams({
     keys,

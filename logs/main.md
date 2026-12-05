@@ -1,5 +1,12 @@
 # Worklog — Main
 
+## 2026-12-05 — 3 промежуточные темы и фикс рандомайзера (Cleveland / SMK)
+- **Сделано:**
+  - Добавлены 3 промежуточные темы между светлыми и тёмными (`stone` — «Музейный камень», `sage` — «Шалфейный зал», `slate` — «Сумеречный зал»), всего 7 тем (`variables.css`, `ThemeSwitcher.js`).
+  - Исправлен тихий баг фонового рефилла рандомайзера в `cleveland.js` и `smk.js` (`categoryId` → `category.id` в `fetchPageChunk`), из-за которого буфер не подмешивал новые случайные страницы.
+- **Файлы:** `demo/styles/0-global/variables.css`, `demo/js/modules/ThemeSwitcher.js`, `demo/js/modules/museums/{cleveland,smk}.js`, `ARCHITECTURE.md`.
+- **Дальше:** упаковка PWA → TWA под Android (RuStore / Google Play) или следующий CC0-музей.
+
 ## 2026-12-05 — Подключение 7-го музея: Minneapolis Institute of Art (США, CC0)
 - **Сделано:**
   - Проведена разведка по чек-листу: Victoria and Albert Museum (Лондон) отклонён из-за некоммерческой лицензии (`© V&A`, без CC0), Paris Musées — из-за требования API-ключа.
